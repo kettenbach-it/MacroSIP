@@ -48,11 +48,12 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
         let ink: NSColor = dark ? .white : .black
         let registered = model.anyRegistered
         let online = model.networkOnline
+        let postQuantum = online && registered && model.overallSecurity == .postQuantum
         let image = Self.render(solid: online && (registered || onCall != nil), ink: ink, badge: missed, moon: model.doNotDisturb,
-                                noNetwork: !online)
+                                noNetwork: !online, postQuantum: postQuantum)
         button.image = image
         button.toolTip = !online ? "\(model.appName) · \(L.menubarNoNetwork)"
-            : (registered ? model.appName : "\(model.appName) · \(L.menubarOffline)")
+            : (registered ? model.appName + (postQuantum ? " · \(L.securityPostQuantum)" : "") : "\(model.appName) · \(L.menubarOffline)")
         if let call = onCall, let start = call.startedAt {
             button.attributedTitle = NSAttributedString(
                 string: " " + formatDuration(Date().timeIntervalSince(start)),
@@ -73,7 +74,8 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
 
     private func stopTimer() { timer?.invalidate(); timer = nil }
 
-    private static func render(solid: Bool, ink: NSColor, badge: Int, moon: Bool, noNetwork: Bool = false) -> NSImage {
+    private static func render(solid: Bool, ink: NSColor, badge: Int, moon: Bool, noNetwork: Bool = false,
+                               postQuantum: Bool = false) -> NSImage {
         let symbolName = solid ? "phone.fill" : "phone"
         let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
         let phone = NSImage(systemSymbolName: symbolName, accessibilityDescription: nil)?
@@ -84,7 +86,8 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
         let badgeText = badge > 99 ? "99+" : "\(badge)"
         let badgeFont = NSFont.systemFont(ofSize: 8.5, weight: .bold)
         let badgeWidth = badge > 0 ? max(12, (badgeText as NSString).size(withAttributes: [.font: badgeFont]).width + 7) : 0
-        let width = 18 + (moonImage != nil ? 11 : 0) + (badge > 0 ? badgeWidth - 5 : 0)
+        let orbit: CGFloat = postQuantum ? 13 : 0       // the post-quantum glyph after the phone
+        let width = 18 + orbit + (moonImage != nil ? 11 : 0) + (badge > 0 ? badgeWidth - 5 : 0)
         let size = NSSize(width: width, height: 18)
         // Drawn eagerly on the main thread: AppKit may call a lazy drawing handler off-main when
         // it renders the status item, and a main-actor closure would then trap.
@@ -102,6 +105,10 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
                 }
             }
             var x: CGFloat = 17
+            if postQuantum {
+                SecurityGlyph.draw(.postQuantum, in: NSRect(x: x, y: 3, width: 12, height: 12), color: ink)
+                x += orbit
+            }
             if let moonImage {
                 moonImage.draw(in: NSRect(x: x - 1, y: 3, width: moonImage.size.width, height: moonImage.size.height))
                 x += moonImage.size.width
@@ -169,6 +176,15 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
             } else {
                 text.append(NSAttributedString(string: "  \(account.username)@\(account.domain)",
                                                attributes: [.foregroundColor: NSColor.secondaryLabelColor, .font: NSFont.menuFont(ofSize: 11.5)]))
+            }
+            if let security = model.connectionSecurity[account.id] {
+                let glyph = NSTextAttachment()
+                glyph.image = SecurityGlyph.image(security.level, size: 12, color: security.level == .postQuantum
+                                                  ? .controlAccentColor : .secondaryLabelColor)
+                glyph.bounds = NSRect(x: 0, y: -1.5, width: 12, height: 12)
+                text.append(NSAttributedString(string: "  "))
+                text.append(NSAttributedString(attachment: glyph))
+                line.toolTip = SecurityGlyph.help(security)
             }
             line.attributedTitle = text
             let color: NSColor

@@ -203,6 +203,9 @@ enum L {
     static var menuRecentCalls: String { loc("menu.recentCalls", "Recent Calls") }
     static var menuDND: String { loc("menu.dnd", "Do Not Disturb") }
     static var menubarOffline: String { loc("menubar.state.offline.help", "Offline") }
+    static var securityPostQuantum: String { loc("security.postQuantum", "Post-quantum protected") }
+    static var securityClassical: String { loc("security.classical", "Encrypted, not post-quantum") }
+    static var securityUnencrypted: String { loc("security.unencrypted", "Not encrypted") }
     static var menuCall: String { loc("menu.call", "Call") }
     static var menuEndCall: String { loc("menu.endCall", "End Call") }
     static var menuToggleMute: String { loc("menu.toggleMute", "Mute") }

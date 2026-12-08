@@ -118,6 +118,9 @@
 "menu.quickDial.placeholder" = "Call number or name…";
 "menu.recentCalls" = "Recent Calls";
 "menu.dnd" = "Do Not Disturb";
+"security.postQuantum" = "Post-quantum protected";
+"security.classical" = "Encrypted, not post-quantum";
+"security.unencrypted" = "Not encrypted";
 "menubar.state.offline.help" = "Offline";
 "menu.call" = "Call";
 "menu.endCall" = "End Call";

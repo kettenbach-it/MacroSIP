@@ -118,6 +118,9 @@
 "menu.quickDial.placeholder" = "Позвонить по номеру или имени…";
 "menu.recentCalls" = "Недавние звонки";
 "menu.dnd" = "Не беспокоить";
+"security.postQuantum" = "Защищено постквантовой криптографией";
+"security.classical" = "Зашифровано, без постквантовой защиты";
+"security.unencrypted" = "Без шифрования";
 "menubar.state.offline.help" = "Не в сети";
 "menu.call" = "Позвонить";
 "menu.endCall" = "Завершить звонок";
