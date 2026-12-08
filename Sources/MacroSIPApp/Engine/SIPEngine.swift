@@ -20,6 +20,8 @@ protocol SIPEngine: Actor {
     func removeAccount(_ id: AccountID) throws
     func setRegistered(_ id: AccountID, _ on: Bool) throws
     func registrationState(of id: AccountID) -> RegistrationState
+    /// How the account's SIP connection is protected (TLS version, key exchange); nil while unknown.
+    func connectionSecurity(of id: AccountID) -> ConnectionSecurity?
 
     // calls
     func makeCall(to dial: DialString, from account: AccountID) throws -> CallID

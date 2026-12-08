@@ -122,6 +122,7 @@ final class Interactive {
             sub <uri> | unsub <uri>         watch / stop watching a contact's presence
             status available|away|dnd|offline   publish presence (account needs publishing on)
             acc publish on|off              PUBLISH presence for the current account
+            sec                             connection security of the current account (TLS version, key exchange)
             calls | stats | devs | setdev <in|-> <out|-> | ringdev <id|->
             codecs [id ...]                 list, or set priority order
             net | netchange | sleep | wake  network state / handle as a network change / sleep, wake
@@ -186,6 +187,13 @@ final class Interactive {
         case "sub", "unsub":
             guard let uri = args.first else { throw CLIError("\(cmd) <uri>") }
             if cmd == "sub" { try await engine.subscribePresence(uri: uri) } else { try await engine.unsubscribePresence(uri: uri) }
+        case "sec":
+            let id = try await account().id
+            if let sec = await engine.connectionSecurity(of: id) {
+                print("\(sec.level): \(sec.summary)")
+            } else {
+                print("unknown (no TLS connection yet)")
+            }
         case "status":
             guard let raw = args.first, let status = PresenceStatus(rawValue: raw) else {
                 throw CLIError("status available|away|dnd|ringing|offline")

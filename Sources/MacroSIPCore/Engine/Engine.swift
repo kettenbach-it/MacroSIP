@@ -524,12 +524,13 @@ public actor Engine {
 
         let tlsType = v6 ? PJSIP_TRANSPORT_TLS6 : PJSIP_TRANSPORT_TLS
         var tls = PJ.invalidID
-        let tlsStatus = cpjsua_tls_transport_create(tlsType, 0, bindAddress, 1, caFile, &tls)
+        let tlsStatus = cpjsua_tls_transport_create2(tlsType, 0, bindAddress, 1, caFile, 0, Engine.defaultTLSGroups, &tls)
         PJ.warn(tlsStatus, "TLS\(name) transport (verifying)")
         let tlsID: Int32? = tlsStatus == PJ.success ? tls : nil
 
         var tlsNoVerify = PJ.invalidID
-        let noVerifyStatus = cpjsua_tls_transport_create(tlsType, 0, bindAddress, 0, nil, &tlsNoVerify)
+        let noVerifyStatus = cpjsua_tls_transport_create2(tlsType, 0, bindAddress, 0, nil, 0, Engine.defaultTLSGroups,
+                                                          &tlsNoVerify)
         PJ.warn(noVerifyStatus, "TLS\(name) transport (no certificate verification)")
         let noVerifyID: Int32? = noVerifyStatus == PJ.success ? tlsNoVerify : nil
 

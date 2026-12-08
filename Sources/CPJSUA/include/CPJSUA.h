@@ -86,6 +86,35 @@ pj_status_t cpjsua_tls_transport_create(pjsip_transport_type_e type,
                                         const char *ca_file,
                                         pjsua_transport_id *out_id);
 
+/** As cpjsua_tls_transport_create, plus the TLS versions and key exchange groups.
+ *  tls13_only != 0: TLS 1.3 only (else TLS 1.2 and 1.3).
+ *  groups: an OpenSSL group list ("SecP384r1MLKEM1024:X25519MLKEM768:..."), NULL or "" = OpenSSL's
+ *  defaults; an unknown group fails each connection (scripts/pjsip-patches/0002-tls-groups-list.patch). */
+pj_status_t cpjsua_tls_transport_create2(pjsip_transport_type_e type,
+                                         unsigned port,
+                                         const char *address,
+                                         int verify_server,
+                                         const char *ca_file,
+                                         int tls13_only,
+                                         const char *groups,
+                                         pjsua_transport_id *out_id);
+
+/** What a TLS connection negotiated (OpenSSL names). Empty strings when unknown. */
+typedef struct cpjsua_tls_session {
+    char version[16];    /* "TLSv1.3" */
+    char cipher[64];     /* "TLS_AES_256_GCM_SHA384" */
+    char group[48];      /* "X25519MLKEM768"; empty when the handshake used none (or TLS 1.2 RSA) */
+} cpjsua_tls_session;
+
+/** Remembers (CONNECTED) or forgets (any other state) what TLS transport `tp` negotiated.
+ *  Call from on_transport_state with its arguments; ignores non-TLS transports. Thread-safe. */
+void cpjsua_tls_note_state(const pjsip_transport *tp, pjsip_transport_state state,
+                           const pjsip_transport_state_info *info);
+
+/** The TLS session of the connection the account's registration uses: 1 and `out` filled,
+ *  0 when the account has no registration, uses no TLS connection, or none is known yet. */
+int cpjsua_acc_tls_session(pjsua_acc_id acc_id, cpjsua_tls_session *out);
+
 /** Bound port of a transport, or 0 if unknown. */
 unsigned cpjsua_transport_port(pjsua_transport_id id);
 
