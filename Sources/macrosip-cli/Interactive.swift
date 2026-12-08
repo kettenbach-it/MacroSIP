@@ -106,8 +106,9 @@ final class Interactive {
         switch cmd {
         case "help":
             print("""
-            acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify]
-                                            add account (not registered); SRTP mode; noverify = no TLS cert check
+            acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify] [pq]
+                                            add account (not registered); SRTP mode; noverify = no TLS cert check;
+                                            pq = post-quantum only (TLS 1.3, ML-KEM groups, AES-256 SRTP)
             acc list | acc use <name> | acc del <name> | acc publish on|off
             reg | unreg                     register / unregister the current account
             call <dial>                     number, user@host or sip: URI
@@ -235,9 +236,10 @@ final class Interactive {
         switch args.first {
         case "add":
             let verify = !args.contains("noverify")
-            let args = args.filter { $0 != "noverify" }
+            let postQuantumOnly = args.contains("pq")
+            let args = args.filter { $0 != "noverify" && $0 != "pq" }
             guard args.count >= 5 else {
-                throw CLIError("acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify]")
+                throw CLIError("acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify] [pq]")
             }
             let transport = args.count > 5 ? TransportKind(rawValue: args[5].lowercased()) : .udp
             guard let transport else { throw CLIError("transport must be udp, tcp or tls") }
@@ -245,7 +247,8 @@ final class Interactive {
             guard let srtp else { throw CLIError("SRTP must be disabled, optional or mandatory") }
             let cfg = AccountConfig(displayName: args[1], username: args[2], domain: args[3],
                                     transport: transport, srtp: srtp, enabled: false,
-                                    isDefaultOutgoing: accounts.isEmpty, verifyTLSCertificate: verify)
+                                    isDefaultOutgoing: accounts.isEmpty, verifyTLSCertificate: verify,
+                                    postQuantumOnly: postQuantumOnly)
             try await engine.addAccount(cfg, password: args[4])
             accounts.append((args[1], cfg))
             currentAccount = cfg

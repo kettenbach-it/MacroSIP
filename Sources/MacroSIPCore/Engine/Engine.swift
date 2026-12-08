@@ -534,11 +534,23 @@ public actor Engine {
         PJ.warn(noVerifyStatus, "TLS\(name) transport (no certificate verification)")
         let noVerifyID: Int32? = noVerifyStatus == PJ.success ? tlsNoVerify : nil
 
+        // Post-quantum only (AccountConfig.postQuantumOnly): TLS 1.3 with ML-KEM groups only.
+        var strict = PJ.invalidID, strictNoVerify = PJ.invalidID
+        let strictStatus = cpjsua_tls_transport_create2(tlsType, 0, bindAddress, 1, caFile, 1, Engine.strictTLSGroups, &strict)
+        PJ.warn(strictStatus, "TLS\(name) transport (post-quantum only, verifying)")
+        let strictNoVerifyStatus = cpjsua_tls_transport_create2(tlsType, 0, bindAddress, 0, nil, 1, Engine.strictTLSGroups,
+                                                                &strictNoVerify)
+        PJ.warn(strictNoVerifyStatus, "TLS\(name) transport (post-quantum only, no certificate verification)")
+        let strictID: Int32? = strictStatus == PJ.success ? strict : nil
+        let strictNoVerifyID: Int32? = strictNoVerifyStatus == PJ.success ? strictNoVerify : nil
+
         switch family {
         case .ipv4:
             (transports.udp, transports.tcp, transports.tls, transports.tlsNoVerify) = (udpID, tcpID, tlsID, noVerifyID)
+            (transports.tlsStrict, transports.tlsStrictNoVerify) = (strictID, strictNoVerifyID)
         case .ipv6:
             (transports.udp6, transports.tcp6, transports.tls6, transports.tls6NoVerify) = (udpID, tcpID, tlsID, noVerifyID)
+            (transports.tls6Strict, transports.tls6StrictNoVerify) = (strictID, strictNoVerifyID)
         }
         let made = [("UDP", udpID), ("TCP", tcpID), ("TLS", tlsID)].compactMap { kind, id in
             id.map { "\(kind) \(cpjsua_transport_port($0))" }
