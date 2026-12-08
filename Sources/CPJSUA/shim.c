@@ -145,6 +145,10 @@ pj_status_t cpjsua_tls_transport_create(pjsip_transport_type_e type,
         cfg.bound_addr = cpjsua_str(address);
         cfg.public_addr = cpjsua_str(address);
     }
+    /* TLS 1.2 and 1.3. Left at 0, pjsip uses PJSIP_SSL_DEFAULT_PROTO (TLS 1.0 | 1.1 | 1.2, no 1.3), and
+     * OpenSSL 3 refuses 1.0/1.1, so only TLS 1.2 was offered. With 1.3 the key exchange groups are OpenSSL's
+     * defaults (curves left empty), which in OpenSSL 3.5 start with the hybrid post-quantum X25519MLKEM768. */
+    cfg.tls_setting.proto = PJ_SSL_SOCK_PROTO_TLS1_2 | PJ_SSL_SOCK_PROTO_TLS1_3;
     cfg.tls_setting.verify_server = verify_server ? PJ_TRUE : PJ_FALSE;
     cfg.tls_setting.verify_client = PJ_FALSE;
     cfg.tls_setting.require_client_cert = PJ_FALSE;
