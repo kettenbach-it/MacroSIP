@@ -15,6 +15,7 @@ struct AccountRow: View {
             Button(action: openMenu) {
                 HStack(spacing: 6) {
                     StatusDot(kind: current.map { model.dot(for: $0) } ?? .off, size: 8)
+                    SecurityBadge(security: current.flatMap { model.connectionSecurity[$0.id] }, size: 12)
                     Text(current?.displayName ?? L.accountPopupNone)
                         .font(.system(size: 12.5, weight: .medium))
                         .lineLimit(1).truncationMode(.tail)

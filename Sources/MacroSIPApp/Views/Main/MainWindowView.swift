@@ -174,6 +174,7 @@ struct StatusBar: View {
                     Button { model.openSettings(tab: .accounts, account: account.id) } label: {
                         HStack(spacing: 5) {
                             StatusDot(kind: model.dot(for: account), size: 7)
+                            SecurityBadge(security: model.connectionSecurity[account.id], size: 12)
                             if let reason = model.registration[account.id]?.shortReason, account.registerWithServer {
                                 Text(L.statusAccountFailed(account.displayName, reason)).foregroundStyle(Theme.red)
                             } else if account.registerWithServer, let retry = model.registration[account.id]?.retry {

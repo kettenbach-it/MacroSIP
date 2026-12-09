@@ -9,6 +9,8 @@
 #include <pjsua-lib/pjsua_internal.h>
 
 #include <ctype.h>
+#include <pthread.h>
+#include <openssl/ssl.h>   /* negotiated TLS version, cipher and group (cpjsua_tls_note_state) */
 #include <stdlib.h>
 #include <string.h>
 
@@ -133,6 +135,18 @@ pj_status_t cpjsua_tls_transport_create(pjsip_transport_type_e type,
                                         const char *ca_file,
                                         pjsua_transport_id *out_id)
 {
+    return cpjsua_tls_transport_create2(type, port, address, verify_server, ca_file, 0, NULL, out_id);
+}
+
+pj_status_t cpjsua_tls_transport_create2(pjsip_transport_type_e type,
+                                         unsigned port,
+                                         const char *address,
+                                         int verify_server,
+                                         const char *ca_file,
+                                         int tls13_only,
+                                         const char *groups,
+                                         pjsua_transport_id *out_id)
+{
     pjsua_transport_config cfg;
     pjsua_transport_id tid = PJSUA_INVALID_ID;
     pj_status_t status;
@@ -148,7 +162,10 @@ pj_status_t cpjsua_tls_transport_create(pjsip_transport_type_e type,
     /* TLS 1.2 and 1.3. Left at 0, pjsip uses PJSIP_SSL_DEFAULT_PROTO (TLS 1.0 | 1.1 | 1.2, no 1.3), and
      * OpenSSL 3 refuses 1.0/1.1, so only TLS 1.2 was offered. With 1.3 the key exchange groups are OpenSSL's
      * defaults (curves left empty), which in OpenSSL 3.5 start with the hybrid post-quantum X25519MLKEM768. */
-    cfg.tls_setting.proto = PJ_SSL_SOCK_PROTO_TLS1_2 | PJ_SSL_SOCK_PROTO_TLS1_3;
+    cfg.tls_setting.proto = tls13_only ? PJ_SSL_SOCK_PROTO_TLS1_3
+                                       : PJ_SSL_SOCK_PROTO_TLS1_2 | PJ_SSL_SOCK_PROTO_TLS1_3;
+    if (groups && *groups)
+        cfg.tls_setting.groups = cpjsua_str(groups);   /* copied by pjsua_transport_create */
     cfg.tls_setting.verify_server = verify_server ? PJ_TRUE : PJ_FALSE;
     cfg.tls_setting.verify_client = PJ_FALSE;
     cfg.tls_setting.require_client_cert = PJ_FALSE;
@@ -1897,6 +1914,81 @@ unsigned cpjsua_accounts_on_transport(const pjsip_transport *tp, pjsua_acc_id *o
     }
     PJSUA_UNLOCK();
     return n;
+}
+
+/* ------------------------------------------------------- TLS sessions --- */
+
+/* What each connected TLS transport negotiated, keyed by the transport. Written from
+ * on_transport_state (PJSIP worker thread), read by the engine thread. */
+#define CPJSUA_TLS_SESSIONS 64
+static struct { const pjsip_transport *tp; cpjsua_tls_session s; } tls_sessions[CPJSUA_TLS_SESSIONS];
+static pthread_mutex_t tls_sessions_lock = PTHREAD_MUTEX_INITIALIZER;
+
+static void copy_cstr(char *dst, size_t cap, const char *src)
+{
+    if (!src)
+        src = "";
+    strncpy(dst, src, cap - 1);
+    dst[cap - 1] = '\0';
+}
+
+static int is_tls_transport(const pjsip_transport *tp)
+{
+    return (tp->key.type & ~PJSIP_TRANSPORT_IPV6) == PJSIP_TRANSPORT_TLS;
+}
+
+void cpjsua_tls_note_state(const pjsip_transport *tp, pjsip_transport_state state,
+                           const pjsip_transport_state_info *info)
+{
+    unsigned i;
+    if (!tp || !is_tls_transport(tp))
+        return;
+    pthread_mutex_lock(&tls_sessions_lock);
+    for (i = 0; i < CPJSUA_TLS_SESSIONS; ++i) {
+        if (tls_sessions[i].tp == tp)
+            tls_sessions[i].tp = NULL;
+    }
+    if (state == PJSIP_TP_STATE_CONNECTED && info && info->ext_info) {
+        const pjsip_tls_state_info *ti = (const pjsip_tls_state_info *)info->ext_info;
+        SSL *ssl = ti->ssl_sock_info ? (SSL *)ti->ssl_sock_info->native_ssl : NULL;
+        for (i = 0; ssl && i < CPJSUA_TLS_SESSIONS; ++i) {
+            if (tls_sessions[i].tp)
+                continue;
+            tls_sessions[i].tp = tp;
+            copy_cstr(tls_sessions[i].s.version, sizeof(tls_sessions[i].s.version), SSL_get_version(ssl));
+            copy_cstr(tls_sessions[i].s.cipher, sizeof(tls_sessions[i].s.cipher), SSL_get_cipher_name(ssl));
+            copy_cstr(tls_sessions[i].s.group, sizeof(tls_sessions[i].s.group), SSL_get0_group_name(ssl));
+            break;
+        }
+    }
+    pthread_mutex_unlock(&tls_sessions_lock);
+}
+
+int cpjsua_acc_tls_session(pjsua_acc_id acc_id, cpjsua_tls_session *out)
+{
+    const pjsip_transport *tp = NULL;
+    pjsip_regc_info info;
+    unsigned i;
+    int found = 0;
+    if (!out || acc_id < 0 || acc_id >= (pjsua_acc_id)PJ_ARRAY_SIZE(pjsua_var.acc))
+        return 0;
+    PJSUA_LOCK();
+    if (pjsua_var.acc[acc_id].valid && pjsua_var.acc[acc_id].regc &&
+        pjsip_regc_get_info(pjsua_var.acc[acc_id].regc, &info) == PJ_SUCCESS)
+        tp = info.transport;
+    PJSUA_UNLOCK();
+    if (!tp)
+        return 0;
+    pthread_mutex_lock(&tls_sessions_lock);
+    for (i = 0; i < CPJSUA_TLS_SESSIONS; ++i) {
+        if (tls_sessions[i].tp == tp) {
+            *out = tls_sessions[i].s;
+            found = 1;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&tls_sessions_lock);
+    return found;
 }
 
 unsigned cpjsua_permanent_transport_errors(pj_status_t *out, unsigned max)

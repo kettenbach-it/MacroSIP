@@ -53,6 +53,10 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
     public var voicemailNumber: String?
     /// IP family of signalling and media; `.auto` decides from the server address.
     public var ipProtocol: IPProtocol
+    /// TLS only: connect only with TLS 1.3 and a post-quantum key exchange (ML-KEM hybrids or pure
+    /// ML-KEM), SRTP mandatory with AES-256 suites. A server without them is refused. Off for older
+    /// files. Has no effect, and is refused by the engine, on UDP/TCP accounts.
+    public var postQuantumOnly: Bool
 
     public init(
         id: AccountID = AccountID(),
@@ -72,7 +76,8 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
         verifyTLSCertificate: Bool = true,
         mwi: Bool = true,
         voicemailNumber: String? = nil,
-        ipProtocol: IPProtocol = .auto
+        ipProtocol: IPProtocol = .auto,
+        postQuantumOnly: Bool = false
     ) {
         self.id = id
         self.displayName = displayName
@@ -92,6 +97,7 @@ public struct AccountConfig: Codable, Identifiable, Equatable, Sendable {
         self.mwi = mwi
         self.voicemailNumber = voicemailNumber
         self.ipProtocol = ipProtocol
+        self.postQuantumOnly = postQuantumOnly
     }
 
     /// The engine sends REGISTER for this account.
@@ -123,7 +129,7 @@ extension AccountConfig {
     private enum CodingKeys: String, CodingKey {
         case id, displayName, username, domain, registrar, outboundProxy, authID, transport, srtp
         case enabled, registerWithServer, isDefaultOutgoing, registrationInterval, publishPresence, verifyTLSCertificate
-        case mwi, voicemailNumber, ipProtocol
+        case mwi, voicemailNumber, ipProtocol, postQuantumOnly
     }
 
     /// Decodes JSON written before `verifyTLSCertificate`, `registerWithServer`, `mwi`,
@@ -154,7 +160,8 @@ extension AccountConfig {
             verifyTLSCertificate: try c.decodeIfPresent(Bool.self, forKey: .verifyTLSCertificate) ?? true,
             mwi: (try? c.decodeIfPresent(Bool.self, forKey: .mwi)) ?? true,
             voicemailNumber: try? c.decodeIfPresent(String.self, forKey: .voicemailNumber),
-            ipProtocol: (try? c.decodeIfPresent(IPProtocol.self, forKey: .ipProtocol)) ?? .auto
+            ipProtocol: (try? c.decodeIfPresent(IPProtocol.self, forKey: .ipProtocol)) ?? .auto,
+            postQuantumOnly: (try? c.decodeIfPresent(Bool.self, forKey: .postQuantumOnly)) ?? false
         )
     }
 }

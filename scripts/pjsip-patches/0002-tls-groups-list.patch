@@ -1,0 +1,147 @@
+TLS: a key exchange group list (OpenSSL group names) for SSL sockets and SIP TLS.
+
+pj_ssl_sock_param and pjsip_tls_setting only take curves (pj_ssl_curve IDs
+from EC_get_builtin_curves), so the hybrid post-quantum groups of OpenSSL 3.5
+(SecP384r1MLKEM1024, X25519MLKEM768, SecP256r1MLKEM768) and pure ML-KEM cannot
+be chosen or ordered. A transport could only take OpenSSL's default list.
+
+- New field "groups" (pj_str_t, an OpenSSL group list such as
+  "SecP384r1MLKEM1024:X25519MLKEM768:X25519") in pj_ssl_sock_param and
+  pjsip_tls_setting, copied like "sigalgs" and handed to the SSL socket by the
+  SIP TLS transport (listener and outgoing connections).
+- The OpenSSL backend applies it with SSL_set1_groups_list after the curves; an
+  unknown group fails the socket with the OpenSSL error and a log line.
+- Empty (the default): unchanged behaviour.
+
+The negotiated group is read through pj_ssl_sock_info.native_ssl
+(SSL_get0_group_name), so this patch does not touch pj_ssl_sock_info.
+
+MacroSIP: applied by scripts/build-pjsip.sh.
+
+diff --color -ru a/pjlib/include/pj/ssl_sock.h b/pjlib/include/pj/ssl_sock.h
+--- a/pjlib/include/pj/ssl_sock.h
++++ b/pjlib/include/pj/ssl_sock.h
+@@ -1186,6 +1186,14 @@
+     pj_str_t    sigalgs;
+ 
+     /**
++     * Key exchange groups and their order, as an OpenSSL group list such as
++     * "SecP384r1MLKEM1024:X25519MLKEM768:X25519:secp384r1". Unlike curves, it
++     * also takes the hybrid post-quantum groups of OpenSSL 3.5. Empty: the
++     * backend's defaults (or the curves above). OpenSSL backend only.
++     */
++    pj_str_t    groups;
++
++    /**
+      * Reseed random number generator.
+      * For type #PJ_SSL_ENTROPY_FILE, parameter \a entropy_path
+      * must be set to a file.
+diff --color -ru a/pjlib/src/pj/ssl_sock_common.c b/pjlib/src/pj/ssl_sock_common.c
+--- a/pjlib/src/pj/ssl_sock_common.c
++++ b/pjlib/src/pj/ssl_sock_common.c
+@@ -103,6 +103,11 @@
+         pj_strdup_with_null(pool, &dst->sigalgs, &src->sigalgs);
+     }
+ 
++    if (src->groups.slen) {
++        /* Group list must be null-terminated */
++        pj_strdup_with_null(pool, &dst->groups, &src->groups);
++    }
++
+     if (src->entropy_path.slen) {
+         /* Path name must be null-terminated */
+         pj_strdup_with_null(pool, &dst->entropy_path, &src->entropy_path);
+diff --color -ru a/pjlib/src/pj/ssl_sock_ossl.c b/pjlib/src/pj/ssl_sock_ossl.c
+--- a/pjlib/src/pj/ssl_sock_ossl.c
++++ b/pjlib/src/pj/ssl_sock_ossl.c
+@@ -1078,6 +1078,8 @@
+ static pj_status_t set_curves_list(pj_ssl_sock_t *ssock);
+ /* Setting sigalgs list */
+ static pj_status_t set_sigalgs(pj_ssl_sock_t *ssock);
++/* Setting key exchange group list */
++static pj_status_t set_groups_list(pj_ssl_sock_t *ssock);
+ /* Setting entropy for rng */
+ static void set_entropy(pj_ssl_sock_t *ssock);
+ 
+@@ -1755,6 +1757,11 @@
+     if (status != PJ_SUCCESS)
+         return status;
+ 
++    /* Set key exchange group list (after the curves, which it replaces) */
++    status = set_groups_list(ssock);
++    if (status != PJ_SUCCESS)
++        return status;
++
+     /* Setup SSL BIOs */
+     ossock->ossl_rbio = BIO_new(BIO_s_mem());
+     ossock->ossl_wbio = BIO_new(BIO_s_mem());
+@@ -2016,6 +2023,24 @@
+                                   ssock->param.curves_num);
+         if (ret < 1)
+             return GET_SSL_STATUS(ssock);
++    }
++#else
++    PJ_UNUSED_ARG(ssock);
++#endif
++    return PJ_SUCCESS;
++}
++
++static pj_status_t set_groups_list(pj_ssl_sock_t *ssock)
++{
++#if !USING_LIBRESSL && !USING_BORINGSSL && OPENSSL_VERSION_NUMBER >= 0x10101000L
++    ossl_sock_t *ossock = (ossl_sock_t *)ssock;
++
++    if (ssock->param.groups.ptr && ssock->param.groups.slen) {
++        if (SSL_set1_groups_list(ossock->ossl_ssl, ssock->param.groups.ptr) < 1) {
++            PJ_LOG(2, (ssock->pool->obj_name, "Unsupported TLS group list: %s",
++                       ssock->param.groups.ptr));
++            return GET_SSL_STATUS(ssock);
++        }
+     }
+ #else
+     PJ_UNUSED_ARG(ssock);
+diff --color -ru a/pjsip/include/pjsip/sip_transport_tls.h b/pjsip/include/pjsip/sip_transport_tls.h
+--- a/pjsip/include/pjsip/sip_transport_tls.h
++++ b/pjsip/include/pjsip/sip_transport_tls.h
+@@ -274,6 +274,14 @@
+     pj_str_t    sigalgs;
+ 
+     /**
++     * Key exchange groups and their order, as an OpenSSL group list such as
++     * "SecP384r1MLKEM1024:X25519MLKEM768:X25519:secp384r1". Unlike curves, it
++     * also takes the hybrid post-quantum groups of OpenSSL 3.5. Empty: the
++     * backend's defaults (or the curves above). OpenSSL backend only.
++     */
++    pj_str_t    groups;
++
++    /**
+      * Reseed random number generator.
+      * For type #PJ_SSL_ENTROPY_FILE, parameter \a entropy_path
+      * must be set to a file.
+@@ -489,6 +497,7 @@
+     pj_strdup_with_null(pool, &dst->privkey_file, &src->privkey_file);
+     pj_strdup_with_null(pool, &dst->password, &src->password);
+     pj_strdup_with_null(pool, &dst->sigalgs, &src->sigalgs);
++    pj_strdup_with_null(pool, &dst->groups, &src->groups);
+     pj_strdup_with_null(pool, &dst->entropy_path, &src->entropy_path);
+ 
+     pj_strdup(pool, &dst->ca_buf, &src->ca_buf);
+diff --color -ru a/pjsip/src/pjsip/sip_transport_tls.c b/pjsip/src/pjsip/sip_transport_tls.c
+--- a/pjsip/src/pjsip/sip_transport_tls.c
++++ b/pjsip/src/pjsip/sip_transport_tls.c
+@@ -330,6 +330,7 @@
+     ssock_param->curves_num = listener->tls_setting.curves_num;
+     ssock_param->curves = listener->tls_setting.curves;
+     ssock_param->sigalgs = listener->tls_setting.sigalgs;
++    ssock_param->groups = listener->tls_setting.groups;
+     ssock_param->entropy_type = listener->tls_setting.entropy_type;
+     ssock_param->entropy_path = listener->tls_setting.entropy_path;
+     ssock_param->reuse_addr = listener->tls_setting.reuse_addr;
+@@ -1383,6 +1384,7 @@
+     ssock_param.curves_num = listener->tls_setting.curves_num;
+     ssock_param.curves = listener->tls_setting.curves;
+     ssock_param.sigalgs = listener->tls_setting.sigalgs;
++    ssock_param.groups = listener->tls_setting.groups;
+     ssock_param.entropy_type = listener->tls_setting.entropy_type;
+     ssock_param.entropy_path = listener->tls_setting.entropy_path;
+     ssock_param.qos_type = listener->tls_setting.qos_type;

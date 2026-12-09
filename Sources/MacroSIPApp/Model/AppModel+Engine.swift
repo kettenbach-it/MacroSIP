@@ -178,6 +178,16 @@ extension AppModel {
         default: break
         }
         if case .failed = state, previous != state { playErrorSound() }
+        if case .registered = state {
+            // The registration's connection is up now: ask what it negotiated.
+            Task { [weak self] in
+                guard let self else { return }
+                let security = await self.engine.connectionSecurity(of: id)
+                if case .registered = self.registration[id] { self.connectionSecurity[id] = security }
+            }
+        } else {
+            connectionSecurity[id] = nil
+        }
     }
 
     private func upsert(_ info: CallInfo) {

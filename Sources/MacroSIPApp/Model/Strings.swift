@@ -203,6 +203,9 @@ enum L {
     static var menuRecentCalls: String { loc("menu.recentCalls", "Recent Calls") }
     static var menuDND: String { loc("menu.dnd", "Do Not Disturb") }
     static var menubarOffline: String { loc("menubar.state.offline.help", "Offline") }
+    static var securityPostQuantum: String { loc("security.postQuantum", "Post-quantum protected") }
+    static var securityClassical: String { loc("security.classical", "Encrypted, not post-quantum") }
+    static var securityUnencrypted: String { loc("security.unencrypted", "Not encrypted") }
     static var menuCall: String { loc("menu.call", "Call") }
     static var menuEndCall: String { loc("menu.endCall", "End Call") }
     static var menuToggleMute: String { loc("menu.toggleMute", "Mute") }
@@ -486,6 +489,26 @@ enum L {
     static var accountVerifyCertificate: String { loc("account.field.verifyCertificate", "Verify server certificate") }
     static var accountVerifyCertificateHelp: String {
         loc("account.field.verifyCertificate.help", "Turn off only for a server with a self-signed certificate.")
+    }
+    static var accountsPQHeader: String { loc("accounts.pq.header", "Post-quantum") }
+    static var accountsPQRow: String { loc("accounts.pq.row", "Post-quantum only for all TLS accounts") }
+    static var accountsPQHelp: String {
+        loc("accounts.pq.help", "TLS 1.3 with ML-KEM and SRTP AES-256 only. Accounts on servers without post-quantum support stop connecting.")
+    }
+    static var accountsPQMakeSafe: String { loc("accounts.pq.makeSafe", "Make PQC Safe…") }
+    static var accountsPQTurnOff: String { loc("accounts.pq.turnOff", "Turn Off") }
+    static var accountsPQTurnOn: String { loc("accounts.pq.turnOn", "Turn On") }
+    static var accountsPQConfirmTitle: String { loc("accounts.pq.confirm.title", "Post-quantum only for all TLS accounts?") }
+    static func accountsPQReady(_ names: String) -> String { loc("accounts.pq.ready", "Post-quantum now: \(names)") }
+    static func accountsPQClassical(_ names: String) -> String {
+        loc("accounts.pq.classical", "Server without post-quantum support, will stop connecting: \(names)")
+    }
+    static func accountsPQUnknown(_ names: String) -> String { loc("accounts.pq.unknown", "Not connected, not checked: \(names)") }
+    static func accountsPQNotTLS(_ names: String) -> String { loc("accounts.pq.notTLS", "Not TLS, left unchanged: \(names)") }
+    static var accountPostQuantumOnly: String { loc("account.field.postQuantumOnly", "Post-quantum only") }
+    static var accountPostQuantumOnlyHelp: String {
+        loc("account.field.postQuantumOnly.help",
+            "Connects only with TLS 1.3 and a post-quantum key exchange (ML-KEM), with SRTP AES-256. A server without them is refused.")
     }
     static var accountIPProtocol: String { loc("account.field.ipProtocol", "IP protocol") }
     static var accountIPProtocolHelp: String {

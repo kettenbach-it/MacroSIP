@@ -106,8 +106,9 @@ final class Interactive {
         switch cmd {
         case "help":
             print("""
-            acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify]
-                                            add account (not registered); SRTP mode; noverify = no TLS cert check
+            acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify] [pq]
+                                            add account (not registered); SRTP mode; noverify = no TLS cert check;
+                                            pq = post-quantum only (TLS 1.3, ML-KEM groups, AES-256 SRTP)
             acc list | acc use <name> | acc del <name> | acc publish on|off
             reg | unreg                     register / unregister the current account
             call <dial>                     number, user@host or sip: URI
@@ -122,6 +123,7 @@ final class Interactive {
             sub <uri> | unsub <uri>         watch / stop watching a contact's presence
             status available|away|dnd|offline   publish presence (account needs publishing on)
             acc publish on|off              PUBLISH presence for the current account
+            sec                             connection security of the current account (TLS version, key exchange)
             calls | stats | devs | setdev <in|-> <out|-> | ringdev <id|->
             codecs [id ...]                 list, or set priority order
             net | netchange | sleep | wake  network state / handle as a network change / sleep, wake
@@ -186,6 +188,13 @@ final class Interactive {
         case "sub", "unsub":
             guard let uri = args.first else { throw CLIError("\(cmd) <uri>") }
             if cmd == "sub" { try await engine.subscribePresence(uri: uri) } else { try await engine.unsubscribePresence(uri: uri) }
+        case "sec":
+            let id = try await account().id
+            if let sec = await engine.connectionSecurity(of: id) {
+                print("\(sec.level): \(sec.summary)")
+            } else {
+                print("unknown (no TLS connection yet)")
+            }
         case "status":
             guard let raw = args.first, let status = PresenceStatus(rawValue: raw) else {
                 throw CLIError("status available|away|dnd|ringing|offline")
@@ -227,9 +236,10 @@ final class Interactive {
         switch args.first {
         case "add":
             let verify = !args.contains("noverify")
-            let args = args.filter { $0 != "noverify" }
+            let postQuantumOnly = args.contains("pq")
+            let args = args.filter { $0 != "noverify" && $0 != "pq" }
             guard args.count >= 5 else {
-                throw CLIError("acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify]")
+                throw CLIError("acc add <name> <user> <domain> <password> [udp|tcp|tls] [disabled|optional|mandatory] [noverify] [pq]")
             }
             let transport = args.count > 5 ? TransportKind(rawValue: args[5].lowercased()) : .udp
             guard let transport else { throw CLIError("transport must be udp, tcp or tls") }
@@ -237,7 +247,8 @@ final class Interactive {
             guard let srtp else { throw CLIError("SRTP must be disabled, optional or mandatory") }
             let cfg = AccountConfig(displayName: args[1], username: args[2], domain: args[3],
                                     transport: transport, srtp: srtp, enabled: false,
-                                    isDefaultOutgoing: accounts.isEmpty, verifyTLSCertificate: verify)
+                                    isDefaultOutgoing: accounts.isEmpty, verifyTLSCertificate: verify,
+                                    postQuantumOnly: postQuantumOnly)
             try await engine.addAccount(cfg, password: args[4])
             accounts.append((args[1], cfg))
             currentAccount = cfg

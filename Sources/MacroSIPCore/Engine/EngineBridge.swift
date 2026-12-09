@@ -1141,6 +1141,8 @@ private func pjOnCallTsxState(_ callID: pjsua_call_id, _ tsx: UnsafeMutablePoint
 /// TCP/TLS connection of a registration closed: retry the REGISTER with backoff.
 private func pjOnTransportState(_ tp: UnsafeMutablePointer<pjsip_transport>?, _ state: pjsip_transport_state,
                                 _ info: UnsafePointer<pjsip_transport_state_info>?) {
+    // What a TLS connection negotiated, for Engine.connectionSecurity (forgotten on any other state).
+    cpjsua_tls_note_state(tp, state, info)
     guard state == PJSIP_TP_STATE_DISCONNECTED || state == PJSIP_TP_STATE_SHUTDOWN, let tp else { return }
     // The accounts whose registration uses exactly this transport (pjsua releases it from
     // their registration right after this callback).

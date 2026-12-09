@@ -47,6 +47,52 @@ extension AppModel {
         }
     }
 
+    // MARK: - Post-quantum only (Settings › Accounts)
+
+    /// Where the enabled TLS accounts stand before "Make PQC safe": already post-quantum, connected
+    /// classically (their server offers no ML-KEM: they would stop connecting), not connected (not
+    /// checked), and the UDP/TCP accounts the switch leaves alone.
+    struct PostQuantumReadiness {
+        var ready: [String] = []
+        var classical: [String] = []
+        var unknown: [String] = []
+        var notTLS: [String] = []
+    }
+
+    var postQuantumReadiness: PostQuantumReadiness {
+        var r = PostQuantumReadiness()
+        for a in enabledAccounts {
+            guard a.transport == .tls else { r.notTLS.append(a.displayName); continue }
+            switch connectionSecurity[a.id]?.level {
+            case .postQuantum: r.ready.append(a.displayName)
+            case .classical, .unencrypted: r.classical.append(a.displayName)
+            case nil: r.unknown.append(a.displayName)
+            }
+        }
+        return r
+    }
+
+    /// TLS accounts exist and every one is post-quantum only.
+    var allTLSPostQuantumOnly: Bool {
+        let tls = accounts.filter { $0.transport == .tls }
+        return !tls.isEmpty && tls.allSatisfy(\.postQuantumOnly)
+    }
+
+    /// Sets `postQuantumOnly` on every TLS account (UDP/TCP accounts are left alone) and hands the
+    /// changed ones to the engine, which moves them to the post-quantum-only TLS transport.
+    func setPostQuantumOnlyForAllTLS(_ on: Bool) {
+        run {
+            for var cfg in self.accounts where cfg.transport == .tls && cfg.postQuantumOnly != on {
+                cfg.postQuantumOnly = on
+                try self.accountStore.upsert(cfg)
+                self.loadStores()
+                if self.engineReady, self.engineAccounts.contains(cfg.id) {
+                    try await self.engine.updateAccount(cfg, password: nil)
+                }
+            }
+        }
+    }
+
     // MARK: - Enabled switch (account pop-up)
 
     /// Switches an account on or off. Off removes it from the engine (un-REGISTER, calls on it end)

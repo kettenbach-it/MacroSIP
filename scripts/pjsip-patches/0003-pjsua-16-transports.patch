@@ -1,0 +1,23 @@
+pjsua: room for 16 transports instead of 8.
+
+pjsua keeps its transports in a fixed array of 8 (pjsua_var.tpdata), with no
+configuration macro; pjsua_transport_create answers PJ_ETOOMANY beyond that.
+MacroSIP creates per IP family UDP, TCP and four TLS listeners (verifying, not
+verifying, and both again for post-quantum-only accounts: TLS 1.3 with ML-KEM
+groups only), 12 in all. Every access to the array goes through
+PJ_ARRAY_SIZE(pjsua_var.tpdata), so only the declaration changes.
+
+MacroSIP: applied by scripts/build-pjsip.sh.
+
+diff --color -ru a3/pjsip/include/pjsua-lib/pjsua_internal.h b3/pjsip/include/pjsua-lib/pjsua_internal.h
+--- a/pjsip/include/pjsua-lib/pjsua_internal.h
++++ b/pjsip/include/pjsua-lib/pjsua_internal.h
+@@ -545,7 +545,7 @@
+     /* SIP: */
+     pjsip_endpoint      *endpt;     /**< Global endpoint.               */
+     pjsip_module         mod;       /**< pjsua's PJSIP module.          */
+-    pjsua_transport_data tpdata[8]; /**< Array of transports.           */
++    pjsua_transport_data tpdata[16];/**< Array of transports.           */
+     pjsip_tp_state_callback old_tp_cb; /**< Old transport callback.     */
+ 
+     /* Threading: */

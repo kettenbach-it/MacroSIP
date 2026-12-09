@@ -6,6 +6,7 @@ struct AccountsPane: View {
     @Environment(AppModel.self) private var model
     @Local private var confirmDelete: AccountID?
     @Local private var filter = ""
+    @Local private var confirmPostQuantum = false
 
     /// With a filter the list shows the matching accounts only (and cannot be reordered).
     private var shownAccounts: [AccountConfig] { model.accounts.filter { AccountList.matches($0, query: filter) } }
@@ -75,6 +76,17 @@ struct AccountsPane: View {
                     .padding(.horizontal, 6).padding(.vertical, 4)
                 }
             }
+            if model.accounts.contains(where: { $0.transport == .tls }) {
+                FormGroup(header: L.accountsPQHeader) {
+                    FormRow(label: L.accountsPQRow, help: L.accountsPQHelp) {
+                        if model.allTLSPostQuantumOnly {
+                            Button(L.accountsPQTurnOff) { model.setPostQuantumOnlyForAllTLS(false) }
+                        } else {
+                            Button(L.accountsPQMakeSafe) { confirmPostQuantum = true }
+                        }
+                    }
+                }
+            }
             if let account = selected, account.enabled, account.registerWithServer, let state = model.registration[account.id], let reason = state.fullReason {
                 FormGroup(header: L.accountsLastErrorHeader(account.displayName)) {
                     FormRow(label: reason, help: L.accountsLastErrorBody(
@@ -93,6 +105,22 @@ struct AccountsPane: View {
                 if let id = confirmDelete { Task { await model.deleteAccount(id) } }
             }
         } message: { Text(L.accountDeleteBody) }
+        .alert(L.accountsPQConfirmTitle, isPresented: $confirmPostQuantum) {
+            Button(L.commonCancel, role: .cancel) {}
+            Button(L.accountsPQTurnOn) { model.setPostQuantumOnlyForAllTLS(true) }
+        } message: { Text(postQuantumSummary) }
+    }
+
+    /// The accounts the switch affects and how each stands now (connection checked at registration).
+    private var postQuantumSummary: String {
+        let r = model.postQuantumReadiness
+        let lines: [String?] = [
+            r.ready.isEmpty ? nil : L.accountsPQReady(r.ready.joined(separator: ", ")),
+            r.classical.isEmpty ? nil : L.accountsPQClassical(r.classical.joined(separator: ", ")),
+            r.unknown.isEmpty ? nil : L.accountsPQUnknown(r.unknown.joined(separator: ", ")),
+            r.notTLS.isEmpty ? nil : L.accountsPQNotTLS(r.notTLS.joined(separator: ", ")),
+        ]
+        return ([L.accountsPQHelp] + lines.compactMap { $0 }).joined(separator: "\n\n")
     }
 
     private var header: some View {

@@ -71,6 +71,9 @@ final class AppModel {
     var accounts: [AccountConfig] = []
     var registration: [AccountID: RegistrationState] = [:]
     var registrationTimes: [AccountID: Date] = [:]
+    /// How each registered account's SIP connection is protected (TLS version, key exchange); set when the
+    /// account registers, removed when it is no longer registered (`handleRegistration`).
+    var connectionSecurity: [AccountID: ConnectionSecurity] = [:]
     /// Sorted by name (`Contact.precedes`). Change it only through `setContacts` / `saveContact` / `deleteContact`.
     var contacts: [Contact] = []
     /// Bumped whenever `contacts` changes; views key their cached sections on it.
@@ -223,6 +226,15 @@ final class AppModel {
     var doNotDisturb: Bool { settings.general.doNotDisturb }
     /// When the running timed Do Not Disturb ends; nil = off or until switched off.
     var doNotDisturbUntil: Date? { settings.general.doNotDisturb ? settings.general.doNotDisturbUntil : nil }
+    /// The weakest protection among the registered accounts whose connection is known: post-quantum only when
+    /// every one of them is. nil when none is known (menu bar glyph).
+    var overallSecurity: ConnectionSecurity.Level? {
+        let levels = enabledAccounts.compactMap { connectionSecurity[$0.id]?.level }
+        if levels.isEmpty { return nil }
+        if levels.contains(.unencrypted) { return .unencrypted }
+        return levels.contains(.classical) ? .classical : .postQuantum
+    }
+
     var anyRegistered: Bool {
         enabledAccounts.contains { if case .registered = registration[$0.id] { return true } else { return false } }
     }

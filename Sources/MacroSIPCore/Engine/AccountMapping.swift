@@ -32,6 +32,9 @@ struct PJAccountSettings: Equatable, Sendable {
     /// which over a split-tunnel VPN is not the one the server sees; with it the SDP takes the
     /// address the registrar reported in Via (received), as Contact does. On for private servers.
     var sdpNATRewrite: Bool = false
+    /// `srtp_opt.crypto`: the SRTP suites offered and accepted, in order; empty = all of pjmedia's.
+    /// Post-quantum-only accounts take the AES-256 suites only (`Engine.strictSRTPCryptos`).
+    var srtpCryptos: [String] = []
     /// `ipv6_media_use = PJSUA_IPV6_ENABLED_USE_IPV6_ONLY` (IPv6 accounts): the offer is IPv6 even
     /// when only a link-local or loopback IPv6 address exists, which pjsua's PREFER_IPV6 would skip
     /// for IPv4. false keeps pjsua's default (PREFER_IPV4; an `IN IP6` offer is still answered with
@@ -75,15 +78,25 @@ struct TransportIDs: Equatable, Sendable {
     var tcp6: Int32?
     var tls6: Int32?
     var tls6NoVerify: Int32?
+    /// TLS 1.3 with post-quantum groups only (`Engine.strictTLSGroups`), for `postQuantumOnly` accounts.
+    var tlsStrict: Int32?
+    var tlsStrictNoVerify: Int32?
+    var tls6Strict: Int32?
+    var tls6StrictNoVerify: Int32?
 
     func id(for account: AccountConfig, family: IPFamily = .ipv4) -> Int32? {
+        let strict = account.postQuantumOnly
         switch (account.transport, family) {
         case (.udp, .ipv4): return udp
         case (.tcp, .ipv4): return tcp
-        case (.tls, .ipv4): return account.verifyTLSCertificate ? tls : tlsNoVerify
+        case (.tls, .ipv4):
+            return strict ? (account.verifyTLSCertificate ? tlsStrict : tlsStrictNoVerify)
+                : (account.verifyTLSCertificate ? tls : tlsNoVerify)
         case (.udp, .ipv6): return udp6
         case (.tcp, .ipv6): return tcp6
-        case (.tls, .ipv6): return account.verifyTLSCertificate ? tls6 : tls6NoVerify
+        case (.tls, .ipv6):
+            return strict ? (account.verifyTLSCertificate ? tls6Strict : tls6StrictNoVerify)
+                : (account.verifyTLSCertificate ? tls6 : tls6NoVerify)
         }
     }
 
@@ -171,6 +184,9 @@ enum AccountMapping {
         bindAddress: String? = nil,
         family: IPFamily = .ipv4
     ) throws -> PJAccountSettings {
+        if account.postQuantumOnly && account.transport != .tls {
+            throw EngineError.invalidArgument("post-quantum only needs TLS (account uses \(account.transport.rawValue.uppercased()))")
+        }
         guard let transportID = transports.id(for: account, family: family) else {
             throw EngineError.transportUnavailable(account.transport, ipv6: family == .ipv6)
         }
@@ -193,7 +209,7 @@ enum AccountMapping {
         // would fail to bind an IPv6 address to an IPv4 socket and the other way round). A bind
         // address that is not a literal counts as IPv4, as for the transports.
         let rtpBind = bindAddress.flatMap { (IPFamilyPolicy.literalFamily($0) ?? .ipv4) == family ? $0 : nil }
-        return PJAccountSettings(
+        var settings = PJAccountSettings(
             idURI: account.uri,
             regURI: account.registrarURI,
             authRealm: "*",
@@ -202,10 +218,11 @@ enum AccountMapping {
             password: password,
             regTimeout: max(0, account.registrationInterval),
             proxies: proxy.isEmpty ? [] : [proxyURI(proxy, transport: account.transport)],
-            srtp: account.srtp,
+            // Post-quantum only: SRTP is mandatory whatever the account says.
+            srtp: account.postQuantumOnly ? .mandatory : account.srtp,
             // Mandatory SRTP over TLS also requires secure signalling (sips); otherwise
             // SRTP is allowed over plain UDP/TCP signalling.
-            srtpSecureSignaling: (account.srtp == .mandatory && account.transport == .tls) ? 1 : 0,
+            srtpSecureSignaling: ((account.srtp == .mandatory || account.postQuantumOnly) && account.transport == .tls) ? 1 : 0,
             transportID: unbound ? PJ.invalidID : transportID,
             allowContactRewrite: true,
             allowViaRewrite: true,
@@ -229,6 +246,8 @@ enum AccountMapping {
             ipChangeHangupCalls: false,
             ipChangeReinviteFlags: cpjsua_ip_change_reinvite_flags()
         )
+        settings.srtpCryptos = account.postQuantumOnly ? Engine.strictSRTPCryptos : []
+        return settings
     }
 
     /// pjsua's port_range for a window of `count` ports: RTP ports are port...port+range (even
@@ -303,6 +322,15 @@ enum AccountMapping {
 
         cfg.pointee.use_srtp = srtpUse(s.srtp)
         cfg.pointee.srtp_secure_signaling = Int32(s.srtpSecureSignaling)
+        let cryptos = Array(s.srtpCryptos.prefix(Int(PJMEDIA_SRTP_MAX_CRYPTOS)))
+        cfg.pointee.srtp_opt.crypto_count = UInt32(cryptos.count)
+        withUnsafeMutableBytes(of: &cfg.pointee.srtp_opt.crypto) { raw in
+            let slots = raw.bindMemory(to: pjmedia_srtp_crypto.self)
+            for (k, name) in cryptos.enumerated() {
+                slots[k] = pjmedia_srtp_crypto()
+                slots[k].name = arena.pj(name)
+            }
+        }
         cfg.pointee.transport_id = s.transportID
 
         cfg.pointee.allow_contact_rewrite = s.allowContactRewrite ? 1 : 0
@@ -343,7 +371,7 @@ enum AccountMapping {
         let cred = c.cred_info.0
         var proxies: [String] = []
         if c.proxy_cnt > 0 { proxies.append(PJ.string(c.proxy.0)) }
-        return PJAccountSettings(
+        var settings = PJAccountSettings(
             idURI: PJ.string(c.id),
             regURI: PJ.string(c.reg_uri),
             authRealm: c.cred_count > 0 ? PJ.string(cred.realm) : "",
@@ -376,6 +404,11 @@ enum AccountMapping {
             ipChangeHangupCalls: c.ip_change_cfg.hangup_calls != 0,
             ipChangeReinviteFlags: c.ip_change_cfg.reinvite_flags
         )
+        var crypto = c.srtp_opt.crypto
+        settings.srtpCryptos = withUnsafeBytes(of: &crypto) { raw in
+            raw.bindMemory(to: pjmedia_srtp_crypto.self).prefix(Int(c.srtp_opt.crypto_count)).map { PJ.string($0.name) }
+        }
+        return settings
     }
 }
 

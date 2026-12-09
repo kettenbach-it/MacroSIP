@@ -155,6 +155,15 @@ actor MockEngine: SIPEngine {
 
     func registrationState(of id: AccountID) -> RegistrationState { registration[id] ?? .unregistered }
 
+    /// Demo: TLS accounts negotiate the hybrid post-quantum group once registered.
+    func connectionSecurity(of id: AccountID) -> ConnectionSecurity? {
+        guard let cfg = accounts[id] else { return nil }
+        guard cfg.transport == .tls else { return ConnectionSecurity(transport: cfg.transport) }
+        guard case .registered = registration[id] ?? .unregistered else { return nil }
+        return ConnectionSecurity(transport: .tls, tlsVersion: "TLSv1.3", cipher: "TLS_AES_256_GCM_SHA384",
+                                  keyExchange: "X25519MLKEM768")
+    }
+
     // MARK: calls
 
     private func nextID() -> CallID {

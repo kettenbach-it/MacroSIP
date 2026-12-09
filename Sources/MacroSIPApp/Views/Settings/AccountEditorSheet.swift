@@ -25,6 +25,7 @@ struct AccountEditorSheet: View {
     @Local private var isDefault = false
     @Local private var publishPresence = false
     @Local private var verifyTLS = true
+    @Local private var postQuantumOnly = false
     @Local private var voicemailNumber = ""
     @Local private var mwi = true
     @Local private var serverTouched = false
@@ -187,6 +188,10 @@ struct AccountEditorSheet: View {
                 row(L.accountVerifyCertificate, help: L.accountVerifyCertificateHelp) {
                     Toggle("", isOn: $verifyTLS).labelsHidden().toggleStyle(.switch)
                 }
+                FormDivider()
+                row(L.accountPostQuantumOnly, help: L.accountPostQuantumOnlyHelp) {
+                    Toggle("", isOn: $postQuantumOnly).labelsHidden().toggleStyle(.switch)
+                }
             }
         }
         FormGroup(header: L.accountGroupVoicemail) {
@@ -229,6 +234,7 @@ struct AccountEditorSheet: View {
             || a.registrationInterval != d.registrationInterval
             || a.registerWithServer != d.registerWithServer || a.publishPresence != d.publishPresence
             || (a.transport == .tls && a.verifyTLSCertificate != d.verifyTLSCertificate)
+            || (a.transport == .tls && a.postQuantumOnly)
             || (a.isDefaultOutgoing && accountCount > 1)
             || a.voicemailNumber != nil || a.mwi != d.mwi
     }
@@ -339,6 +345,7 @@ struct AccountEditorSheet: View {
             isDefault = a.isDefaultOutgoing
             publishPresence = a.publishPresence
             verifyTLS = a.verifyTLSCertificate
+            postQuantumOnly = a.postQuantumOnly
             voicemailNumber = a.voicemailNumber ?? ""
             mwi = a.mwi
         } else {
@@ -368,6 +375,7 @@ struct AccountEditorSheet: View {
         cfg.registrationInterval = expiry
         cfg.publishPresence = publishPresence
         cfg.verifyTLSCertificate = verifyTLS
+        cfg.postQuantumOnly = transport == .tls && postQuantumOnly     // TLS only; the engine refuses it on UDP/TCP
         let vm = voicemailNumber.trimmingCharacters(in: .whitespaces)
         cfg.voicemailNumber = vm.isEmpty ? nil : vm
         cfg.mwi = mwi
