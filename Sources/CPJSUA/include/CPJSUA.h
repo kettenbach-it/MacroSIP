@@ -288,6 +288,8 @@ typedef struct cpjsua_buddy_snapshot {
 /** Test hook: holds the PJSUA mutex for `msec` ms on the calling (pj-registered) thread, as PJSIP
  *  does while it opens the sound device. */
 void cpjsua_test_hold_pjsua_lock(unsigned msec);
+/** Test hook: 1 while cpjsua_test_hold_pjsua_lock holds the mutex, else 0. */
+int cpjsua_test_pjsua_lock_held(void);
 
 pj_status_t cpjsua_buddy_snapshot_get(pjsua_buddy_id id, cpjsua_buddy_snapshot *out);
 
@@ -600,5 +602,12 @@ unsigned cpjsua_regc_expiration_not_specified(void);
 
 /** 1 if the final response to a REGISTER lists the account's current Contact, else 0. */
 int cpjsua_regc_lists_our_contact(const struct pjsip_regc_cbparam *param, pjsua_acc_id acc_id);
+
+/* Fork #1 (forward.c). */
+/** Redirects a ringing incoming call: answers it with `code` (3xx, normally 302 Moved Temporarily)
+ *  whose only Contact is `target` (a SIP URI), so the caller's server calls the target instead
+ *  (call deflection, RFC 3261 8.1.3.4). PJ_EINVALIDOP when the call is not an incoming call that is
+ *  still ringing; PJSIP_EINVALIDURI when `target` is not a valid URI (nothing is sent then). */
+pj_status_t cpjsua_call_redirect(pjsua_call_id call_id, const char *target, unsigned code);
 
 #endif /* CPJSUA_H */

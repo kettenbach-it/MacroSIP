@@ -159,6 +159,7 @@ public actor Engine {
     public func setCallOptions(_ options: CallOptions)            // live; second incoming call, DTMF method
     public func blindTransfer(_ id: CallID, to dial: DialString) throws
     public func attendedTransfer(_ id: CallID, replacing other: CallID) throws   // REFER with Replaces
+    public func forward(_ id: CallID, to dial: DialString) throws   // ringing incoming call: 302 with Contact = target
     public func calls() -> [CallInfo]
 
     // audio
@@ -413,6 +414,14 @@ Code: `cpjsua_event_rx_cancel_reasons` (shim), the CANCEL branch at the top of `
 - **Where.** pjsua reports the received CANCEL in `on_call_tsx_state` (transaction state TRYING) before it answers it and before the call is DISCONNECTED (`mod_inv_on_tsx_state`). The shim returns the values of all Reason headers of that CANCEL, joined with ", "; `SIPReason.answeredElsewhere` looks for protocol SIP with cause 200 (case-insensitive, commas inside a quoted `text` ignored; a Q.850 cause 200 does not count). The record gets `answeredElsewhere`, plus `.log(level: 4, "engine: call N: CANCEL with Reason ...: answered elsewhere")`.
 - **Events.** `.callEnded(info, duration: 0)` with `info.direction == .incoming`, `startedAt == nil` and `.disconnected(code: 487, reason: Engine.answeredElsewhereReason)`. A CANCEL without that Reason stays `.disconnected(code: 487, reason: "Request Terminated")`. The UI logs the call as incoming with the note `answeredElsewhere` ("Answered on another device"), not as missed: no red row, no missed badge.
 - **Tests.** `AnsweredElsewhereTests` (header values, `makeInfo`); `cancelAnsweredElsewhere` (loopback + `NetworkStub.sendInvite` / `sendCancel`): Reason SIP cause 200, none, Q.850 only, Q.850 and SIP in one header. Demo `selftest`: "answered elsewhere is not missed / is logged / stops ringing" (`MockEngine.simulateAnsweredElsewhere`).
+
+## Forwarding a ringing call
+Code: `cpjsua_call_redirect` (`Sources/CPJSUA/forward.c`), `Engine.forward(_:to:)` (`Engine+Forward.swift`). Fork only (#1): kept out of the shared files, which follow upstream.
+
+- **What.** An incoming call that still rings is sent elsewhere without being answered: the engine answers the INVITE with **302 Moved Temporarily** and a Contact header holding the target. The server (or the caller's phone) follows the Contact and calls the target; Asterisk does so for its own endpoints.
+- **How.** `pjsip_inv_answer(302)` builds the response; for a 3xx it adds the dialog's own Contact, so the shim removes every Contact header and adds `<target>` parsed with `pjsip_parse_hdr`, then sends it with `pjsip_inv_send_msg`. A target that does not parse fails with `PJSIP_EINVALIDURI` before anything is sent, and the call keeps ringing. Only a UAS call before CONNECTING may be redirected; anything else returns `PJ_EINVALIDOP`, which `forward` turns into `EngineError.invalidArgument("call N is not ringing")`. The target is a `DialString`, resolved like a dialled number (number, SIP name or URI on the call's account).
+- **Events.** `.log(level: 3, "engine: call N forwarded to <uri> (302)")`, then `.callEnded(info, duration: 0)` with `startedAt == nil` and `.disconnected(code: 302, reason: "Moved Temporarily")`. The UI logs it as an incoming call with the note `forwarded:<target>` ("Forwarded to %@"), not as missed.
+- **Tests.** `forwardRingingCall` (loopback + `NetworkStub`, `Stats.responseHeaders`): the 302 carries exactly one `Contact: <sip:777@127.0.0.1>`, the call ends with 302, a connected call throws. Demo `selftest`: the forward checks (`MockEngine.forward`, only a ringing incoming call, ends with 302).
 
 ## Codecs
 Built in (`config_site.h` `PJMEDIA_HAS_G7221_CODEC`/`GSM`/`ILBC`/`SPEEX_CODEC` = 1, no `--disable-*-codec` flags in `build-pjsip.sh`, which fails if configure disables one of them or a codec library is missing; sources are pjproject's own `third_party` gsm, ilbc, speex and g7221, linked as `libgsmcodec.a`, `libilbccodec.a`, `libspeex.a`, `libg7221codec.a`, listed in `Package.swift`). The Speex echo canceller stays off (`--disable-speex-aec`; WebRTC AEC is used). No G.729 (bcg729 stays disabled), no L16, AMR, SILK, Lyra.

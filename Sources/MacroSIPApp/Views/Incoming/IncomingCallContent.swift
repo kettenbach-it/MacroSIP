@@ -63,6 +63,7 @@ struct IncomingCallContent: View {
                     answerButton(title: L.incomingAnswer, font: 13)
                 }
             }
+            ForwardMenu(call: call, inPanel: inPanel)   // 6.7, fork #1
             if !inPanel { Spacer(minLength: 0) }
         }
         .padding(inPanel ? EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16) : EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))

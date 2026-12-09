@@ -6,6 +6,7 @@ import SwiftUI
 
 /// DEBUG-only launch states for screenshots and manual checks:
 ///   --demo-state first-launch | dialpad | contacts | calllog | connected | calls | incoming | incoming-hidden
+///                 | incoming-forward | incoming-forward-hidden
 ///                 | conference | recording | autoAnswer | settings-recording | settings-autoanswer | settings-calls | settings-general | settings-general-advanced | settings-network | deny-incoming
 ///                 | account-popup | settings-accounts | account-editor | account-editor-basic | account-editor-open | editor-first-launch
 ///                 | quality-good | quality-fair | quality-poor | recording-long | many-accounts | many-accounts-settings | quality-poor-calls | network-offline | reconnecting | call-volume | headset | headset-back
@@ -279,6 +280,18 @@ enum DemoState {
             simulateIncoming(model)
         case "incoming":
             try? await Task.sleep(for: .seconds(1.5))
+            simulateIncoming(model)
+        case "incoming-forward":        // 6.7: the Forward popover in the main window, the latest target filled in
+            seedForward(model)
+            try? await Task.sleep(for: .seconds(1.5))
+            simulateIncoming(model)
+            try? await Task.sleep(for: .seconds(0.8))
+            if let c = model.incomingCall { model.forwardPrompt = c.id }
+        case "incoming-forward-hidden": // 6.7: the floating window with the Forward button
+            seedForward(model)
+            try? await Task.sleep(for: .seconds(1.5))
+            model.mainWindow?.orderOut(nil)
+            try? await Task.sleep(for: .seconds(0.3))
             simulateIncoming(model)
         case "incoming-hidden":
             try? await Task.sleep(for: .seconds(1.5))
@@ -659,6 +672,28 @@ enum DemoState {
         check("answered elsewhere is logged", elsewhere?.direction == .incoming && elsewhere?.note == CallLogNote.answeredElsewhere
               && elsewhere?.duration == 0, "\(String(describing: elsewhere))")
         check("answered elsewhere stops ringing", model.incomingCall == nil && model.calls.isEmpty)
+
+        // incoming: forwarded while ringing (302) -> not missed, logged with the target, offered next time
+        let missedBeforeForward = model.callLog.filter { $0.direction == .missed }.count
+        await mock?.simulateIncoming(name: "To Forward", number: "558", account: officeID)
+        await wait(0.3)
+        if let c = model.incomingCall { model.forward(c.id, to: "777") }
+        await wait(0.3)
+        let forwarded = model.callLog.first { $0.remoteNumber == "558" }
+        check("forwarded call is not missed", model.callLog.filter { $0.direction == .missed }.count == missedBeforeForward)
+        check("forwarded call is logged with its target", forwarded?.direction == .incoming && forwarded?.note == CallLogNote.forwarded(to: "777"),
+              "\(String(describing: forwarded))")
+        check("forward target offered next time", model.recentForwardTargets.first == "777", "\(model.recentForwardTargets)")
+        check("forwarding ends the ringing", model.incomingCall == nil && model.calls.isEmpty)
+        let sections = model.forwardSections
+        check("forward menu: recent target first", sections.first?.title == L.forwardSectionRecent && sections.first?.choices.first?.target == "777",
+              "\(sections.map(\.title))")
+        let keyTargets = model.quickKeyList.filter { $0.type != .dtmf && !$0.number.isEmpty }.map(\.number)
+        check("forward menu: quick keys (BLF)", keyTargets.isEmpty || sections.first { $0.title == L.quickKeysTitle }?.choices.map(\.target) == keyTargets,
+              "\(keyTargets)")
+        let favoriteNumbers = Set(model.contacts.filter(\.isFavorite).compactMap { $0.defaultNumber?.value })
+        check("forward menu: favorites", favoriteNumbers.isEmpty || Set(sections.first { $0.title == L.contactsSectionFavorites }?.choices.map(\.target) ?? []) == favoriteNumbers,
+              "\(favoriteNumbers)")
 
         // incoming: answer, hold-and-answer second
         await mock?.simulateIncoming(name: nil, number: "556", account: officeID)
@@ -1801,6 +1836,15 @@ enum DemoState {
     @MainActor
     static func quitLater() {
         NSApp.perform(#selector(NSApplication.terminate(_:)), with: nil, afterDelay: 0.1)
+    }
+
+    /// A call forwarded to 777 earlier, so the Forward menu and popover have a latest target.
+    @MainActor
+    static func seedForward(_ model: AppModel) {
+        _ = try? model.callLogStore.append(CallLogEntry(direction: .incoming, remoteNumber: "103", remoteDisplayName: DemoPeople.dzmitry,
+                                                        accountID: officeID, startedAt: Date().addingTimeInterval(-1800),
+                                                        note: CallLogNote.forwarded(to: "777")))
+        model.reloadCallLog()
     }
 
     @MainActor

@@ -51,6 +51,8 @@ final class NetworkStub: Sendable {
         var offerAddresses: [String] = []
         /// Status lines of responses to requests the stub sent itself (`sendInvite`).
         var responses: [String] = []
+        /// The header lines of each response, in the same order as `responses`.
+        var responseHeaders: [[String]] = []
     }
 
     struct Modes: Sendable {
@@ -377,7 +379,7 @@ final class NetworkStub: Sendable {
     }
 
     private func handleResponse(_ statusLine: String, lines: [String], from: sockaddr_in) {
-        stats.withLock { $0.responses.append(statusLine) }
+        stats.withLock { $0.responses.append(statusLine); $0.responseHeaders.append(Array(lines.dropFirst())) }
         let code = Int(statusLine.split(separator: " ").dropFirst().first ?? "") ?? 0
         var via = "", fromH = "", to = "", callID = "", cseq = "", contact = ""
         for line in lines.dropFirst() {

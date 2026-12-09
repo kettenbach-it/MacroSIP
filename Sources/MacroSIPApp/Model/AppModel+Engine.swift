@@ -241,6 +241,7 @@ extension AppModel {
             answeredElsewhere = true
             note = CallLogNote.answeredElsewhere
         }
+        if let forwarded = forwardedNote(for: info) { answeredElsewhere = true; note = forwarded }   // fork #1
         reconnectingSince[info.id] = nil
         // The ended sound: a call that was connected (or held) at some point; not a missed or declined ringing
         // call, a failed outgoing attempt, or one the engine turned away itself.

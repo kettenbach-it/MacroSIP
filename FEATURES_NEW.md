@@ -1,0 +1,79 @@
+# New in this fork
+
+What `kettenbach-it/MacroSIP` adds to [HSMM/MacroSIP](https://github.com/HSMM/MacroSIP) (base: 26.3.2).
+Newest first. Every entry names the fork issue and pull request; "Upstream" says whether it was offered to HSMM.
+Add an entry with every feature or fix merged into `main`.
+
+## Features
+
+### Forward a ringing call (SIP 302)
+Fork #1, PR #21 · Upstream: no (fork only)
+
+- A **Forward** button below the answer buttons, in the floating incoming window, in the main window and while on a call.
+- The menu offers the recent forward targets, the quick keys (BLF) with a number and the favourite contacts;
+  **Other…** opens a popover with a free target and contact suggestions.
+- The call is not answered here: MacroSIP replies 302 Moved Temporarily with the target as Contact, and the PBX calls the target.
+- The call log keeps the call as incoming with the note "Forwarded to …", not as missed.
+- Docs: SCREENS.md 6.7, ENGINE.md "Forwarding a ringing call".
+
+### Post-quantum status, ML-KEM group order and post-quantum only mode
+Fork #11, #12, #13, PR #15 · Upstream: no (fork only)
+
+- **Status glyph** per account (orbit glyph): post-quantum key exchange active / classical TLS only / no TLS,
+  in the account menu and the menu bar, with the negotiated key exchange per account.
+- **Group order:** post-quantum hybrids first (SecP384r1MLKEM1024, X25519MLKEM768, then MLKEM1024 and the classical groups);
+  pjproject patches 0002 (TLS group list) and 0003 (16 pjsua transports).
+- **Post-quantum only** mode, per account or for all TLS accounts ("Make PQC Safe…"):
+  TLS 1.3 with ML-KEM groups and AES-256 SRTP, otherwise no connection.
+- Verified against Asterisk 22: TLS 1.3 with SecP384r1MLKEM1024, SRTP AES_256_CM_HMAC_SHA1_80.
+
+### SIP over TLS 1.3 with X25519MLKEM768
+Fork #5, PR #10 · Upstream: no (fork only)
+
+- TLS transports offer TLS 1.2 and 1.3; with OpenSSL 3.5 the hybrid post-quantum key exchange X25519MLKEM768 is negotiated
+  when the server supports it. With SDES the SRTP keys travel inside this TLS connection.
+
+## Fixes
+
+### Calls answered on another device are not missed
+Fork #4, PR #16 · Upstream: HSMM/MacroSIP#19
+
+- A CANCEL with `Reason: SIP;cause=200` (RFC 3326) ends the call as "Answered on another device", not as a missed call:
+  no red row, no missed badge. Docs: ENGINE.md "Calls answered elsewhere".
+
+### Presence updates lost while PJSIP holds the PJSUA mutex
+Fork #17, PR #18 · Upstream: HSMM/MacroSIP#20
+
+- When `pjsua_buddy_get_info` times out on the PJSUA mutex (for example while the audio device opens), the engine reads
+  the buddy again (5 tries, 100 ms apart) instead of dropping the update.
+
+### Headset buttons: each device gets its own IOHIDDevice
+Fork #2, PR #6 · Upstream: HSMM/MacroSIP#18
+
+- Button presses of USB/HID headsets arrive again; devices are opened one by one with their own device object.
+
+## Development and tests
+
+### scripts/upstream-check.sh
+PR #21 · Upstream: no (fork only)
+
+- Run before every pull request to HSMM: fails when the branch has merge commits, changes a fork-only file or adds
+  fork-only identifiers or words (lists at the top of the script).
+- Upstream-bound branches start at `upstream/main` and are merged into our `main` as they are; fork features live in
+  their own files (forward: `Engine+Forward.swift`, `forward.c`, `AppModel+Forward.swift`, `ForwardMenu.swift`) with
+  one-line hooks in the shared files.
+
+### Headset buttons: lifecycle tests against a model of IOKit HID
+Fork #7, PR #20 · Upstream: no (fork only)
+
+- `HeadsetController<HID>` in Core with the protocol `HeadsetHID`; the app uses IOKit, the tests a model of IOKit (`FakeIOKit`).
+
+### selftest-call.sh uses macOS's /usr/bin/nc
+Fork #9, PR #19 · Upstream: HSMM/MacroSIP#21
+
+- The self-test no longer hangs when GNU netcat is first in `PATH`; `SELFTEST_NC` overrides the binary.
+
+### scripts/sign-dev.sh
+PR #14 · Upstream: no (fork only)
+
+- Re-signs a local build with an Apple Development identity, so the keychain's "Always Allow" survives rebuilds.

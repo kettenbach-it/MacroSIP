@@ -33,6 +33,7 @@ protocol SIPEngine: Actor {
     func setMute(_ id: CallID, _ on: Bool) throws
     func sendDTMF(_ id: CallID, _ digits: String) throws
     func blindTransfer(_ id: CallID, to dial: DialString) throws
+    func forward(_ id: CallID, to dial: DialString) throws
     func attendedTransfer(_ id: CallID, replacing other: CallID) throws
     func calls() -> [CallInfo]
     /// RTCP-derived numbers of a connected call (polled every 2 s by the app).
