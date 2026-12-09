@@ -777,16 +777,6 @@ enum L {
     static var denyNotInContacts: String { loc("settings.general.deny.notInContacts", "Numbers not in Contacts") }
     static var denyAnonymous: String { loc("settings.general.deny.anonymous", "Anonymous callers") }
     static var logNoteDenied: String { loc("calllog.note.denied", "Rejected: rule") }
-    static func logNoteForwarded(_ target: String) -> String { loc("calllog.note.forwarded", "Forwarded to \(target)") }
-    static var incomingForward: String { loc("incoming.forward", "Forward") }
-    static var incomingForwardHelp: String { loc("incoming.forward.help", "Forward the call without answering it") }
-    static var forwardSectionRecent: String { loc("forward.section.recent", "Recent") }
-    static var incomingForwardOther: String { loc("incoming.forward.other", "Other…") }
-    static func forwardTitle(_ name: String) -> String { loc("forward.title", "Forward \(name) to") }
-    static var forwardNow: String { loc("forward.now", "Forward") }
-    static func forwardExplanation(_ target: String) -> String {
-        loc("forward.explanation", "The call goes to \(target) without being answered here.")
-    }
     static var logNoteAnsweredElsewhere: String { loc("calllog.note.answeredElsewhere", "Answered on another device") }
     // MARK: directory (screen 13)
     static var directoryTitle: String { loc("directory.title", "Directory") }
@@ -1006,5 +996,16 @@ enum L {
     static func importDoneBanner(accounts: Int, contacts: Int) -> String {
         let parts = [accounts > 0 ? importCountAccounts(accounts) : nil, contacts > 0 ? importCountContacts(contacts) : nil].compactMap { $0 }
         return loc("import.microsip.doneBanner", "Imported: \(parts.joined(separator: ", ")).")
+    }
+    // MARK: forward a ringing call (fork #1, SCREENS.md 6.7)
+    static func logNoteForwarded(_ target: String) -> String { loc("calllog.note.forwarded", "Forwarded to \(target)") }
+    static var incomingForward: String { loc("incoming.forward", "Forward") }
+    static var incomingForwardHelp: String { loc("incoming.forward.help", "Forward the call without answering it") }
+    static var forwardSectionRecent: String { loc("forward.section.recent", "Recent") }
+    static var incomingForwardOther: String { loc("incoming.forward.other", "Other…") }
+    static func forwardTitle(_ name: String) -> String { loc("forward.title", "Forward \(name) to") }
+    static var forwardNow: String { loc("forward.now", "Forward") }
+    static func forwardExplanation(_ target: String) -> String {
+        loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
 }

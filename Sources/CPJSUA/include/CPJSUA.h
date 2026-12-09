@@ -555,12 +555,6 @@ int cpjsua_tsx_final(const pjsip_transaction *tsx, int *code);
 /** In-dialog OPTIONS on a call (a liveness probe; the answer arrives in on_call_tsx_state). */
 pj_status_t cpjsua_call_send_options(pjsua_call_id call_id);
 
-/** Redirects a ringing incoming call: answers it with `code` (3xx, normally 302 Moved Temporarily)
- *  whose only Contact is `target` (a SIP URI), so the caller's server calls the target instead
- *  (call deflection, RFC 3261 8.1.3.4). PJ_EINVALIDOP when the call is not an incoming call that is
- *  still ringing; PJSIP_EINVALIDURI when `target` is not a valid URI (nothing is sent then). */
-pj_status_t cpjsua_call_redirect(pjsua_call_id call_id, const char *target, unsigned code);
-
 /** CANCEL the call's re-INVITE that is still waiting for a final response (PJSIP sends it
  *  once a provisional response arrived). */
 pj_status_t cpjsua_call_cancel_reinvite(pjsua_call_id call_id);
@@ -606,5 +600,12 @@ unsigned cpjsua_regc_expiration_not_specified(void);
 
 /** 1 if the final response to a REGISTER lists the account's current Contact, else 0. */
 int cpjsua_regc_lists_our_contact(const struct pjsip_regc_cbparam *param, pjsua_acc_id acc_id);
+
+/* Fork #1 (forward.c). */
+/** Redirects a ringing incoming call: answers it with `code` (3xx, normally 302 Moved Temporarily)
+ *  whose only Contact is `target` (a SIP URI), so the caller's server calls the target instead
+ *  (call deflection, RFC 3261 8.1.3.4). PJ_EINVALIDOP when the call is not an incoming call that is
+ *  still ringing; PJSIP_EINVALIDURI when `target` is not a valid URI (nothing is sent then). */
+pj_status_t cpjsua_call_redirect(pjsua_call_id call_id, const char *target, unsigned code);
 
 #endif /* CPJSUA_H */

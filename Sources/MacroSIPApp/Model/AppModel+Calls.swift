@@ -148,61 +148,6 @@ extension AppModel {
         run { try await self.engine.reject(id, code: 486) }
     }
 
-    /// Forwards the ringing call to `target` (number, SIP name or URI, resolved like a dialled number)
-    /// without answering it: SIP 302. The call log keeps it as an incoming call with a note.
-    func forward(_ id: CallID, to target: String) {
-        let target = target.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let call = calls.first(where: { $0.id == id }), let acct = account(call.accountID),
-              let dial = DialString.parse(target, account: acct) else { return }
-        clearAutoAnswer(id)
-        if forwardPrompt == id { forwardPrompt = nil }
-        forwarding[id] = target
-        run {
-            do { try await self.engine.forward(id, to: dial) } catch { self.forwarding[id] = nil; throw error }
-        }
-    }
-
-    /// "Other…" in the Forward menu: asks for the target in the main window (the floating window
-    /// cannot take keyboard input).
-    func askForwardTarget(_ id: CallID) {
-        forwardPrompt = id
-        tab = .dialpad
-        bringMainWindowForward()
-    }
-
-    /// Targets of the latest forwards, newest first, without duplicates (from the call log notes).
-    var recentForwardTargets: [String] {
-        var seen = Set<String>()
-        return callLog.compactMap { CallLogNote.forwardTarget($0.note) }
-            .filter { seen.insert($0).inserted }
-            .prefix(Self.recentForwardLimit).map { $0 }
-    }
-
-    static let recentForwardLimit = 5
-
-    /// One entry of the Forward menu: what is shown and the target that is forwarded to.
-    struct ForwardChoice: Hashable {
-        var label: String
-        var target: String
-    }
-
-    /// The Forward menu's sections: the latest targets, the quick keys (BLF) with a number (not the
-    /// DTMF ones) and the favourite contacts' default numbers. Empty sections are left out.
-    var forwardSections: [(title: String, choices: [ForwardChoice])] {
-        func label(_ name: String?, _ target: String) -> String {
-            guard let name, !name.isEmpty, name != target else { return target }
-            return "\(name) (\(target))"
-        }
-        let recent = recentForwardTargets.map { ForwardChoice(label: label(contact(forNumber: $0)?.displayName, $0), target: $0) }
-        let keys = quickKeyList.filter { $0.type != .dtmf && !$0.number.trimmingCharacters(in: .whitespaces).isEmpty }
-            .map { ForwardChoice(label: label($0.name, $0.number), target: $0.number) }
-        let favorites = contacts.filter(\.isFavorite)
-            .sorted { $0.displayName.localizedStandardCompare($1.displayName) == .orderedAscending }
-            .compactMap { c in c.defaultNumber.map { ForwardChoice(label: label(c.displayName, $0.value), target: $0.value) } }
-        return [(L.forwardSectionRecent, recent), (L.quickKeysTitle, keys), (L.contactsSectionFavorites, favorites)]
-            .filter { !$0.1.isEmpty }
-    }
-
     func silenceRingtone(_ id: CallID) {
         ringtoneSilenced.insert(id)
         Task { await engine.silenceRingtone() }

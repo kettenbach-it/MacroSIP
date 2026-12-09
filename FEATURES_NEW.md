@@ -54,6 +54,15 @@ Fork #2, PR #6 · Upstream: HSMM/MacroSIP#18
 
 ## Development and tests
 
+### scripts/upstream-check.sh
+PR #21 · Upstream: no (fork only)
+
+- Run before every pull request to HSMM: fails when the branch has merge commits, changes a fork-only file or adds
+  fork-only identifiers or words (lists at the top of the script).
+- Upstream-bound branches start at `upstream/main` and are merged into our `main` as they are; fork features live in
+  their own files (forward: `Engine+Forward.swift`, `forward.c`, `AppModel+Forward.swift`, `ForwardMenu.swift`) with
+  one-line hooks in the shared files.
+
 ### Headset buttons: lifecycle tests against a model of IOKit HID
 Fork #7, PR #20 · Upstream: no (fork only)
 

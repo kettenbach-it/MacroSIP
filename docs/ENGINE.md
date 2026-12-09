@@ -416,7 +416,7 @@ Code: `cpjsua_event_rx_cancel_reasons` (shim), the CANCEL branch at the top of `
 - **Tests.** `AnsweredElsewhereTests` (header values, `makeInfo`); `cancelAnsweredElsewhere` (loopback + `NetworkStub.sendInvite` / `sendCancel`): Reason SIP cause 200, none, Q.850 only, Q.850 and SIP in one header. Demo `selftest`: "answered elsewhere is not missed / is logged / stops ringing" (`MockEngine.simulateAnsweredElsewhere`).
 
 ## Forwarding a ringing call
-Code: `cpjsua_call_redirect` (shim), `Engine.forward(_:to:)` (`Engine+Calls.swift`).
+Code: `cpjsua_call_redirect` (`Sources/CPJSUA/forward.c`), `Engine.forward(_:to:)` (`Engine+Forward.swift`). Fork only (#1): kept out of the shared files, which follow upstream.
 
 - **What.** An incoming call that still rings is sent elsewhere without being answered: the engine answers the INVITE with **302 Moved Temporarily** and a Contact header holding the target. The server (or the caller's phone) follows the Contact and calls the target; Asterisk does so for its own endpoints.
 - **How.** `pjsip_inv_answer(302)` builds the response; for a 3xx it adds the dialog's own Contact, so the shim removes every Contact header and adds `<target>` parsed with `pjsip_parse_hdr`, then sends it with `pjsip_inv_send_msg`. A target that does not parse fails with `PJSIP_EINVALIDURI` before anything is sent, and the call keeps ringing. Only a UAS call before CONNECTING may be redirected; anything else returns `PJ_EINVALIDOP`, which `forward` turns into `EngineError.invalidArgument("call N is not ringing")`. The target is a `DialString`, resolved like a dialled number (number, SIP name or URI on the call's account).

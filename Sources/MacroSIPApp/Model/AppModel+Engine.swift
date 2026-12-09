@@ -235,18 +235,13 @@ extension AppModel {
         }
         // Stopped ringing because it was answered on another device (CANCEL with Reason: SIP;cause=200):
         // an incoming call with a note, not a missed one.
-        var handledElsewhere = false   // answered on another device or forwarded: not missed
+        var answeredElsewhere = false
         if info.direction == .incoming, info.startedAt == nil,
            case let .disconnected(_, reason) = info.state, reason == Engine.answeredElsewhereReason {
-            handledElsewhere = true
+            answeredElsewhere = true
             note = CallLogNote.answeredElsewhere
         }
-        // Forwarded by the user while ringing (302): an incoming call with the target as note, not a missed one.
-        if let target = forwarding.removeValue(forKey: info.id), info.direction == .incoming, info.startedAt == nil,
-           case .disconnected(302, _) = info.state {
-            handledElsewhere = true
-            note = CallLogNote.forwarded(to: target)
-        }
+        if let forwarded = forwardedNote(for: info) { answeredElsewhere = true; note = forwarded }   // fork #1
         reconnectingSince[info.id] = nil
         // The ended sound: a call that was connected (or held) at some point; not a missed or declined ringing
         // call, a failed outgoing attempt, or one the engine turned away itself.
@@ -259,13 +254,13 @@ extension AppModel {
         ringtoneSilenced.remove(info.id)
         if let t = transfer, t.original == info.id || t.consult == info.id { transfer = nil }
         if liveCalls.isEmpty { showKeypad = false; dtmfSent = "" }
-        let direction: CallDirection = (info.direction == .incoming && info.startedAt == nil && !handledElsewhere)
+        let direction: CallDirection = (info.direction == .incoming && info.startedAt == nil && !answeredElsewhere)
             ? .missed : info.direction
         let started = info.startedAt ?? Date().addingTimeInterval(-duration)
         let entry = CallLogEntry(
             direction: direction, remoteNumber: info.remote.number.isEmpty ? info.remote.uri : info.remote.number,
             remoteDisplayName: resolvedRemoteName(info.remote), accountID: info.accountID,
-            startedAt: started, duration: (direction == .missed || handledElsewhere) ? 0 : duration, note: note)
+            startedAt: started, duration: (direction == .missed || answeredElsewhere) ? 0 : duration, note: note)
         do { try callLogStore.append(entry) } catch { report(error) }
         // The recording of this call: already converted, or still being converted (it then finds the entry by call).
         if let url = recordingByCall.removeValue(forKey: info.id) {
