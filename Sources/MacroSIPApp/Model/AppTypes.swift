@@ -142,4 +142,12 @@ enum CallLogNote {
     static let busy = "busy"
     static let denied = "denied"            // turned away by Settings › Calls › Incoming calls
     static let answeredElsewhere = "answeredElsewhere"  // rang here, answered on another device (RFC 3326 cause=200)
+    /// Forwarded while ringing (302): "forwarded:<target as typed>".
+    static let forwardedPrefix = "forwarded:"
+    static func forwarded(to target: String) -> String { forwardedPrefix + target }
+    static func forwardTarget(_ note: String?) -> String? {
+        guard let note, note.hasPrefix(forwardedPrefix) else { return nil }
+        let t = String(note.dropFirst(forwardedPrefix.count))
+        return t.isEmpty ? nil : t
+    }
 }

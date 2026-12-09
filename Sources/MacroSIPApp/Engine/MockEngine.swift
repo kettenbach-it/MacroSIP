@@ -283,6 +283,14 @@ actor MockEngine: SIPEngine {
         emit(.log(level: 4, "mock DTMF \(digits) (\(callOptions.dtmfMethod.rawValue))"))
     }
 
+    /// Like the real engine: only a ringing incoming call; it ends with 302.
+    func forward(_ id: CallID, to dial: DialString) throws {
+        guard let info = callTable[id] else { throw EngineError.noSuchCall(id) }
+        guard info.direction == .incoming, info.state == .incoming else { throw EngineError.invalidArgument("call \(id) is not ringing") }
+        emit(.log(level: 3, "engine: call forwarded to \(dial.uri) (302)"))
+        try end(id, code: 302, reason: "Moved Temporarily")
+    }
+
     func blindTransfer(_ id: CallID, to dial: DialString) throws {
         guard callTable[id] != nil else { throw EngineError.noSuchCall(id) }
         emit(.transferStatus(id, code: 202, final: false))

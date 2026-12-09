@@ -2,9 +2,14 @@ import SwiftUI
 import MacroSIPCore
 
 /// 4.1 Transfer popover: target field with suggestions, Call First (attended) and Transfer Now (blind).
+/// 6.7 Forward popover (`mode: .forward`): the same field for a ringing call, one button Forward (302);
+/// the field starts with the latest forward target.
 struct TransferPopover: View {
+    enum Mode { case transfer, forward }
+
     @Environment(AppModel.self) private var model
     let call: CallInfo
+    var mode: Mode = .transfer
     let dismiss: () -> Void
     @Local private var target = ""
     @Local private var highlighted = 0
@@ -34,7 +39,8 @@ struct TransferPopover: View {
         let matches = self.matches
         let targetName = self.targetName(matches)
         VStack(alignment: .leading, spacing: 9) {
-            Text(L.transferTitle(model.name(for: call.remote))).font(.system(size: 13, weight: .bold))
+            Text(mode == .forward ? L.forwardTitle(model.name(for: call.remote)) : L.transferTitle(model.name(for: call.remote)))
+                .font(.system(size: 13, weight: .bold))
             TextField(L.transferPlaceholder, text: $target)
                 .textFieldStyle(.plain)
                 .focused($focused)
@@ -65,28 +71,36 @@ struct TransferPopover: View {
             }
             HStack(spacing: 8) {
                 Spacer()
-                Button(L.transferCallFirst) { callFirst() }
-                    .disabled(!canAct)
-                    .help(L.transferCallFirstHelp(targetName))
-                Button(L.transferNow) { transferNow() }
+                if mode == .transfer {
+                    Button(L.transferCallFirst) { callFirst() }
+                        .disabled(!canAct)
+                        .help(L.transferCallFirstHelp(targetName))
+                }
+                Button(mode == .forward ? L.forwardNow : L.transferNow) { transferNow() }
                     .buttonStyle(.borderedProminent)
                     .keyboardShortcut(.defaultAction)
                     .disabled(!canAct)
-                    .help(L.transferNowHelp)
+                    .help(mode == .forward ? L.incomingForwardHelp : L.transferNowHelp)
             }
-            Text(L.transferExplanation(targetName))
+            Text(mode == .forward ? L.forwardExplanation(targetName) : L.transferExplanation(targetName))
                 .font(.system(size: 11))
                 .foregroundStyle(Theme.label2)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(width: 270)
-        .onAppear { focused = true }
+        .onAppear {
+            if mode == .forward, target.isEmpty, let last = model.recentForwardTargets.first { target = last }
+            focused = true
+        }
         .onKeyPress(.escape) { dismiss(); return .handled }
     }
 
     private func transferNow() {
-        model.blindTransfer(call, to: resolvedTarget)
+        switch mode {
+        case .transfer: model.blindTransfer(call, to: resolvedTarget)
+        case .forward: model.forward(call.id, to: resolvedTarget)
+        }
         dismiss()
     }
 

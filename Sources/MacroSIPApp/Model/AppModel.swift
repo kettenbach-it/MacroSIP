@@ -115,6 +115,10 @@ final class AppModel {
     var showKeypad = false
     var dtmfSent = ""
     var transfer: TransferContext?
+    /// The ringing call whose "Other…" forward target is being asked for in the main window (popover).
+    var forwardPrompt: CallID?
+    /// Ringing calls being forwarded, with the target as typed: their call-log note (`CallLogNote.forwarded`).
+    @ObservationIgnored var forwarding: [CallID: String] = [:]
     var micDenied = false
     var engineReady = false
     /// `applyNetworkSettings` said `.needsRestart`: Settings › Network offers "Restart now".

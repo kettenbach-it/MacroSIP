@@ -27,6 +27,18 @@ extension Engine {
         reconcileTones()
     }
 
+    /// Forwards a ringing incoming call without answering it: SIP 302 Moved Temporarily with the
+    /// target as Contact, so the caller's server (Asterisk follows it) calls the target instead.
+    /// The call ends with `.disconnected(code: 302, ...)`.
+    public func forward(_ id: CallID, to dial: DialString) throws {
+        let slot = try liveSlot(id)
+        let status = cpjsua_call_redirect(slot, dial.uri, 302)
+        if status == PJ_EINVALIDOP { throw EngineError.invalidArgument("call \(id) is not ringing") }
+        try PJ.check(status, "forward to \(dial.uri)")
+        bridge.emit(.log(level: 3, "engine: call \(slot) forwarded to \(dial.uri) (302)"))
+        reconcileTones()
+    }
+
     public func hangup(_ id: CallID) throws {
         let slot = try liveSlot(id)
         try PJ.check(pjsua_call_hangup(slot, 0, nil, nil), "hangup")

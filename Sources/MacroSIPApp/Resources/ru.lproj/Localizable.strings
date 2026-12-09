@@ -779,3 +779,11 @@
 "calllog.menu.message" = "Написать сообщение";
 "settings.audio.soundEvents.message" = "Новое сообщение";
 "calllog.note.answeredElsewhere" = "Принят на другом устройстве";
+"calllog.note.forwarded" = "Переадресован на %@";
+"incoming.forward" = "Переадресовать";
+"incoming.forward.help" = "Переадресовать звонок, не отвечая на него";
+"incoming.forward.other" = "Другой номер…";
+"forward.title" = "Переадресовать %@ на";
+"forward.now" = "Переадресовать";
+"forward.explanation" = "Звонок уйдёт на %@, здесь на него не ответят.";
+"forward.section.recent" = "Недавние";

@@ -662,6 +662,21 @@ What happens to a second call is set in Settings › Calls › During a call (8.
 
 With "Bring the main window to the front on an incoming call" on, the main window is ordered to the front whenever a call rings (unless Do Not Disturb rejects it), without activating MacroSIP, so nothing the user is typing in another app goes into it. The floating window appears in addition, also when the main window is frontmost. Until the user clicks into the main window, the keys that act on calls are ignored there: keypad digits (DTMF), Return in the call log and Return to answer; the hold ends with a click or when the last call ends. If the main window is already the key window of the active app, nothing is held back.
 
+### 6.7 Forward
+
+A bordered full-width button **Forward** (arrow icon, 12.5 pt) below the answer buttons, in the floating window (6.1), in the main window (6.4) and while on a call (6.6). It opens a menu; the call keeps ringing until a target is chosen.
+
+| Element | Content and behaviour |
+|---|---|
+| Section "Recent" | The last 5 forward targets, newest first, without duplicates (taken from the call log notes). Label "Name (number)" when the number belongs to a contact. |
+| Section "Quick keys" | The quick keys (BLF) that have a number; DTMF keys are left out. Label "Name (number)". |
+| Section "Favorites" | Favourite contacts with their default number, sorted by name. |
+| Divider, "Other…" | Opens the Forward popover. From the floating window (which takes no keyboard input) the main window comes forward first and shows the popover there. |
+
+Empty sections are left out. Choosing a target forwards the call at once (SIP 302, not answered here), cancels an auto-answer countdown and removes the window; the call log keeps an incoming entry with the note "Forwarded to %@".
+
+**Forward popover** (as the Transfer popover, 4.1, width 270 pt): title "Forward %@ to", the target field with contact suggestions (starts with the latest forward target), one button **Forward** (default, Return), explanation "The call goes to %@ without being answered here." Escape closes it.
+
 ### States (screen 6)
 
 | State | Appearance |
@@ -681,6 +696,7 @@ See 6.2. Notification actions have no keyboard shortcut beyond the system defaul
 - The floating window appears only when the main window is not visible or not frontmost; otherwise the call shows inside the main window (Q6.1).
 - Notifications use the alert style; they stay until acted on (Q6.2).
 - While on a call, a second incoming offers "Hold & Answer" and "End Current & Answer"; Decline sends 486 (ADR 0009).
+- Forward (6.7) sends 302 Moved Temporarily; a forwarded call is not missed (fork #1).
 
 ---
 
@@ -1495,6 +1511,14 @@ Strings marked "(proposed)" are not in the mockups; they are needed by the spec 
 | | Hold & Answer | `incoming.holdAnswer` | |
 | | End Current & Answer | `incoming.endCurrentAnswer` | |
 | | Ringing | `incoming.state.ringing` | Main-window variant; proposed. |
+| | Forward | `incoming.forward` | 6.7 button. |
+| | Forward the call without answering it | `incoming.forward.help` | Tooltip. |
+| | Other… | `incoming.forward.other` | Last menu item. |
+| | Recent | `forward.section.recent` | Menu section. |
+| | Forward %@ to | `forward.title` | Popover title; %@ caller name. |
+| | Forward | `forward.now` | Popover button. |
+| | The call goes to %@ without being answered here. | `forward.explanation` | %@ target. |
+| | Forwarded to %@ | `calllog.note.forwarded` | Call log note. |
 
 ### 7 Menu bar and Dock
 

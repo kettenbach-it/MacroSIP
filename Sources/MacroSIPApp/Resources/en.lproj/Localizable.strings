@@ -779,3 +779,11 @@
 "calllog.menu.message" = "Send Message";
 "settings.audio.soundEvents.message" = "New message";
 "calllog.note.answeredElsewhere" = "Answered on another device";
+"calllog.note.forwarded" = "Forwarded to %@";
+"incoming.forward" = "Forward";
+"incoming.forward.help" = "Forward the call without answering it";
+"incoming.forward.other" = "Other…";
+"forward.title" = "Forward %@ to";
+"forward.now" = "Forward";
+"forward.explanation" = "The call goes to %@ without being answered here.";
+"forward.section.recent" = "Recent";

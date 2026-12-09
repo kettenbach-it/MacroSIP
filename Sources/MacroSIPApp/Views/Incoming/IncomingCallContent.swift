@@ -63,6 +63,7 @@ struct IncomingCallContent: View {
                     answerButton(title: L.incomingAnswer, font: 13)
                 }
             }
+            forwardMenu
             if !inPanel { Spacer(minLength: 0) }
         }
         .padding(inPanel ? EdgeInsets(top: 14, leading: 16, bottom: 16, trailing: 16) : EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16))
@@ -70,6 +71,45 @@ struct IncomingCallContent: View {
         .onKeyPress(.escape) {
             model.silenceRingtone(call.id)
             return .handled
+        }
+    }
+
+    /// 6.7: sections Recent, Quick keys (BLF) and Favorites, then "Other…" (a popover in the main window;
+    /// from the floating window, which takes no keyboard input, it brings the main window forward first).
+    private var forwardMenu: some View {
+        let sections = model.forwardSections
+        return Menu {
+            ForEach(sections, id: \.title) { section in
+                Section(section.title) {
+                    ForEach(section.choices, id: \.self) { choice in
+                        Button(choice.label) { model.forward(call.id, to: choice.target) }
+                    }
+                }
+            }
+            if !sections.isEmpty { Divider() }
+            Button(L.incomingForwardOther) {
+                if inPanel { model.askForwardTarget(call.id) } else { model.forwardPrompt = call.id }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "arrowshape.turn.up.right.fill").font(.system(size: 11))
+                Text(L.incomingForward).font(.system(size: 12.5, weight: .medium))
+            }
+            .frame(maxWidth: .infinity, minHeight: 28)
+            .background(RoundedRectangle(cornerRadius: 8).fill(Theme.control))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Theme.controlBorder, lineWidth: 0.5))
+            .contentShape(Rectangle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .frame(maxWidth: .infinity)
+        .help(L.incomingForwardHelp)
+        .accessibilityLabel(L.incomingForward)
+        .popover(isPresented: Binding(get: { !inPanel && model.forwardPrompt == call.id },
+                                      set: { if !$0, model.forwardPrompt == call.id { model.forwardPrompt = nil } }),
+                 arrowEdge: .bottom) {
+            TransferPopover(call: call, mode: .forward) { model.forwardPrompt = nil }
         }
     }
 

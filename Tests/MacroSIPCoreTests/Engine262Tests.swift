@@ -644,9 +644,6 @@ extension EngineTests {
         await engine.stop()
     }
 
-    /// Deny rules: "everyone" and "not in contacts" answer 603 Decline, "anonymous" 433
-    /// Anonymity Disallowed, before anything rings (no `.incomingCall`, a log line);
-    /// the caller sees the same code. A known number and a non-anonymous caller ring.
     /// A ringing call CANCELled with `Reason: SIP;cause=200` (answered on another device, RFC 3326)
     /// ends with `Engine.answeredElsewhereReason`; a CANCEL without it, or with another cause, stays a 487.
     @Test func cancelAnsweredElsewhere() async throws {
@@ -675,6 +672,41 @@ extension EngineTests {
         await lb.engine.stop()
     }
 
+    /// Forwarding a ringing call: 302 Moved Temporarily whose only Contact is the target; the call
+    /// ends with 302. A call that is no longer ringing cannot be forwarded.
+    @Test func forwardRingingCall() async throws {
+        let (lb, consumer) = try await startLoopback(network: Self.network)
+        defer { consumer.cancel() }
+        let stub = try NetworkStub()
+        defer { stub.stop() }
+        var mark = lb.log.all.count
+        stub.sendInvite(toPort: lb.port, user: "loop", fromUser: "401")
+        #expect(await waitUntil { lb.incoming(after: mark)?.remote.number == "401" })
+        let ringing = try #require(lb.incoming(after: mark))
+        try await lb.engine.forward(ringing.id, to: DialString(uri: "sip:777@127.0.0.1", display: "777"))
+        #expect(await waitUntil { stub.snapshot.responses.contains { $0.hasPrefix("SIP/2.0 302") } })
+        let i = try #require(stub.snapshot.responses.firstIndex { $0.hasPrefix("SIP/2.0 302") })
+        let contacts = stub.snapshot.responseHeaders[i].filter { $0.lowercased().hasPrefix("contact:") || $0.hasPrefix("m:") }
+        #expect(contacts == ["Contact: <sip:777@127.0.0.1>"], "\(contacts)")
+        #expect(await waitUntil { lb.ended { $0.id == ringing.id } != nil })
+        let ended = lb.ended { $0.id == ringing.id }
+        #expect(ended?.direction == .incoming && ended?.startedAt == nil)
+        if case let .disconnected(code, _) = ended?.state { #expect(code == 302) } else { Issue.record("not disconnected") }
+        #expect(lb.log.all.contains { if case let .log(_, t) = $0 { return t.contains("forwarded to sip:777@127.0.0.1 (302)") }; return false })
+
+        // A connected call cannot be forwarded; it stays up.
+        mark = lb.log.all.count
+        let (out, inc) = try await lb.connectedCall("loop")
+        await #expect(throws: EngineError.self) { try await lb.engine.forward(inc, to: DialString(uri: "sip:777@127.0.0.1", display: "777")) }
+        #expect(await lb.call(inc)?.state == .connected)
+        try await lb.engine.hangup(out)
+        #expect(await waitUntil { await lb.engine.calls().isEmpty })
+        await lb.engine.stop()
+    }
+
+    /// Deny rules: "everyone" and "not in contacts" answer 603 Decline, "anonymous" 433
+    /// Anonymity Disallowed, before anything rings (no `.incomingCall`, a log line);
+    /// the caller sees the same code. A known number and a non-anonymous caller ring.
     @Test func denyIncomingRules() async throws {
         let (lb, consumer) = try await startLoopback(network: Self.network, options: CallOptions(denyIncoming: .everyone))
         defer { consumer.cancel() }
