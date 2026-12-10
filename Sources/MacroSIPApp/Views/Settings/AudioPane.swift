@@ -50,6 +50,7 @@ struct AudioPane: View {
                         help: model.headsetButtonsDevice.map(L.audioHeadsetConnected) ?? L.audioHeadsetNone) {
                     Toggle("", isOn: model.binding(\.audio.headsetButtons)).labelsHidden().toggleStyle(.switch)
                 }
+                HeadsetPermissionRow()      // fork #27
             }
             FormGroup(header: L.audioRingtoneHeader, footer: model.ringtoneError.map(L.audioRingtoneError) ?? L.audioRingtoneFooter) {
                 FormRow(label: L.audioSound) {

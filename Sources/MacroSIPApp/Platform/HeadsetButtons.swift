@@ -8,14 +8,14 @@ typealias HeadsetButtons = HeadsetController<IOKitHID>
 
 extension HeadsetController where HID == IOKitHID {
     /// The app's controller: IOKit, logging to the app log.
-    convenience init(handler: @escaping Handler, deviceChanged: @escaping DeviceHandler) {
+    convenience init(handler: @escaping Handler, deviceChanged: @escaping DeviceHandler, permissionChanged: PermissionHandler? = nil) {
         self.init(hid: IOKitHID(), log: { level, text in
             switch level {
             case .debug: AppLog.app.debug(text)
             case .info: AppLog.app.info(text)
             case .error: AppLog.app.error(text)
             }
-        }, handler: handler, deviceChanged: deviceChanged)
+        }, handler: handler, deviceChanged: deviceChanged, permissionChanged: permissionChanged)
     }
 }
 

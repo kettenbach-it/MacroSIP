@@ -1008,6 +1008,11 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: headset Input Monitoring (fork #27, SCREENS.md 8.3)
+    static var headsetPermissionTitle: String { loc("headset.permission.title", "Input Monitoring") }
+    static func headsetPermissionHelp(_ name: String) -> String { loc("headset.permission.help", "\(name) needs Input Monitoring for its call buttons. MacroSIP reads only the telephony buttons.") }
+    static var headsetPermissionAllow: String { loc("headset.permission.allow", "Allow…") }
+    static var headsetPermissionOpenSettings: String { loc("headset.permission.openSettings", "Open System Settings…") }
     // MARK: quick key slots (fork #3, SCREENS.md 11)
     static var quickKeysSlotsLabel: String { loc("quickkeys.slots.label", "Number of keys") }
     static func quickKeysCountOf(_ n: Int, _ total: Int) -> String { loc("quickkeys.count.of", "\(n) of \(total) keys") }

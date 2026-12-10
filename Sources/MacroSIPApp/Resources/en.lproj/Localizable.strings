@@ -798,3 +798,9 @@
 "settings.general.menuBarClick.menu" = "Shows the menu";
 "settings.general.menuBarClick.window" = "Opens the window";
 "settings.general.menuBarClick.help" = "Right-click always shows the menu.";
+
+/* headset Input Monitoring (fork #27) */
+"headset.permission.title" = "Input Monitoring";
+"headset.permission.help" = "%@ needs Input Monitoring for its call buttons. MacroSIP reads only the telephony buttons.";
+"headset.permission.allow" = "Allow…";
+"headset.permission.openSettings" = "Open System Settings…";
