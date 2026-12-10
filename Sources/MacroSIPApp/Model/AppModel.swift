@@ -31,6 +31,7 @@ final class AppModel {
     @ObservationIgnored var networkRestartTask: Task<Void, Never>?
     @ObservationIgnored var syncedKnownNumbers: Set<String> = []        // what the engine last got as `CallOptions.knownNumbers`
     @ObservationIgnored weak var mainWindow: NSWindow?
+    var quickKeyScreenTick = 0      // fork #3: bumped when the main window changes screens (QuickKeyStripTracker)
     @ObservationIgnored var openSettingsAction: (() -> Void)?
     @ObservationIgnored var presentedIncoming: Set<CallID> = []
     @ObservationIgnored var micChecked = false

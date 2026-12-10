@@ -51,6 +51,10 @@ extension DemoState {
             model.setQuickKeyPanel(.off)
             await wait(0.8)
             let base = contentSize()
+            if let low = window.screen?.visibleFrame {      // the window sits low: showing the strip must lift it
+                window.setFrameOrigin(NSPoint(x: window.frame.minX, y: low.minY + 10))
+                await wait(0.3)
+            }
             model.setQuickKeyPanel(.bottom)
             await wait(0.8)
             let size = contentSize()

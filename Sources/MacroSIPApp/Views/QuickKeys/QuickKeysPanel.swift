@@ -28,7 +28,7 @@ struct QuickKeysPanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L.quickKeysTitle)
-        .onChange(of: model.quickKeyDockHeight) { _, _ in DispatchQueue.main.async { model.keepMainWindowOnScreen() } }   // fork #3
+        .modifier(QuickKeyStripTracker(active: placement == .dock))      // fork #3
     }
 
     private var header: some View {

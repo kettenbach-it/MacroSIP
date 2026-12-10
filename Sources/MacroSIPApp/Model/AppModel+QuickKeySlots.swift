@@ -15,6 +15,7 @@ extension AppModel {
 
     /// Height of the bottom strip on the main window's screen (else the main screen; 900 pt without any).
     var quickKeyDockHeight: CGFloat {
+        _ = quickKeyScreenTick      // observed: a screen change re-evaluates the height
         let screen = mainWindow?.screen ?? NSScreen.main
         return QuickKeysPanel.stripHeight(slots: quickKeySlots, screenVisibleHeight: screen?.visibleFrame.height ?? 900)
     }

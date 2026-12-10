@@ -38,7 +38,7 @@ struct QuickKeysPane: View {
                     PickupCodeField()
                 }
             }, footerView: {
-                Text(L.quickKeysShortcutsNoteAny)      // fork #3.fixedSize(horizontal: false, vertical: true)
+                Text(L.quickKeysShortcutsNoteAny).fixedSize(horizontal: false, vertical: true)      // fork #3
             })
         }
         .onAppear {
@@ -204,7 +204,7 @@ struct QuickKeysPane: View {
                 if let k = selectedKey { model.removeQuickKey(k.id); model.quickKeys.selectedRow = nil }
             }
             Spacer(minLength: 0)
-            Text(L.quickKeysCountOf(count, model.quickKeySlots))      // fork #3.font(.system(size: 11.5)).foregroundStyle(Theme.label2)
+            Text(L.quickKeysCountOf(count, model.quickKeySlots)).font(.system(size: 11.5)).foregroundStyle(Theme.label2)      // fork #3
         }
         .padding(.horizontal, 8).frame(height: 28)
         .background(Color.primary.opacity(0.03))
