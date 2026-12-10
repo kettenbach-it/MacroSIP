@@ -6,6 +6,13 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Third-party license notices in the app
+Fork #36, PR #39 · Upstream: no (fork only)
+
+- The app carries the license texts of everything it links (PJSIP, OpenSSL, Opus, Sparkle and PJSIP's bundled
+  libsrtp, WebRTC AEC, Speex, GSM, libresample, iLBC, G.722.1), written at build time from the pinned sources;
+  About › "Third-party licenses" and Help › Third-Party Licenses open them. Required before distributing binaries.
+
 
 ### Compact window: a Contacts tab
 Fork #37, PR #38 · Upstream: no (fork only)
