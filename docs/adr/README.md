@@ -19,3 +19,4 @@ One file per decision, numbered, never edited after acceptance except to add a
 | [0012](0012-universal-build.md) | Universal build; OpenSSL and Opus from pinned sources |
 | [0013](0013-in-app-updates-sparkle.md) | In-app updates with Sparkle |
 | [0014](0014-ipv6-dual-stack.md) | IPv6 dual stack: IPv6 twins of every transport, per-account IP protocol |
+| [0015](0015-drop-g7221.md) | Fork: G.722.1 (Polycom, all rights reserved) is not built |

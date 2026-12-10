@@ -97,6 +97,12 @@ Fork #5, PR #10 · Upstream: no (fork only)
 
 ## Fixes
 
+### G.722.1 is not built
+Fork #40 · Upstream: no (fork only)
+
+- G.722.1 (Siren7/14) is Polycom's all-rights-reserved reference code that needs a license agreement; the fork no
+  longer builds or offers it (ADR 0015). Wideband stays with Opus, G.722 and Speex.
+
 ### Headset buttons never trigger the Input Monitoring prompt by surprise
 Fork #27, PR #28 · Upstream: no (fork only; the cause was explained in HSMM/MacroSIP#22)
 

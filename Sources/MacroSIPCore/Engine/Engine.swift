@@ -21,7 +21,7 @@ public actor Engine {
     /// `defaultCodecOrder`, so they are disabled (priority 0) until the user enables them.
     /// G.729 is not built.
     public static let optionalCodecs = [
-        "G7221/16000/1", "G7221/32000/1",       // G.722.1 (Siren7), G.722.1C (Siren14)
+        // G.722.1 (Siren7/14) is not built (fork #40, ADR 0015).
         "GSM/8000/1", "iLBC/8000/1",
         "speex/8000/1", "speex/16000/1", "speex/32000/1",
     ]

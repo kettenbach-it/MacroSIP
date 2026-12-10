@@ -87,6 +87,7 @@ PJ_CONFIGURE_FLAGS=(
   --disable-silk
   --disable-bcg729
   --disable-lyra
+  --disable-g7221-codec         # fork #40: Polycom's all-rights-reserved code (ADR 0015)
 )
 
 # ------------------------------------------------------------------ helpers ---
@@ -354,7 +355,7 @@ $(cat "${deps}/.stamp-opus")"
     grep -q "OpenSSL library found, SSL support enabled" "${cfg_log}" || die "configure did not enable OpenSSL"
     grep -q "OPUS library found, OPUS support enabled" "${cfg_log}" || die "configure did not enable Opus"
     # G.722.1, GSM, iLBC and Speex come from pjproject's third_party tree (26.2).
-    for c in "GSM codec" "G.722.1 codec" "iLBC codec" "Speex codec"; do
+    for c in "GSM codec" "iLBC codec" "Speex codec"; do      # fork #40: G.722.1 is dropped
       if grep -q "Checking if ${c} is disabled...yes" "${cfg_log}"; then die "configure disabled the ${c}"; fi
     done
     grep -E "sound device backend|webrtc|SSL support|OPUS support" "${cfg_log}" | sed 's/^/    | /' | head -10 || true
@@ -382,7 +383,7 @@ $(cat "${deps}/.stamp-opus")"
   done
   rm -rf "${dest}/.stage"
   cp "${pjsua_bin}" "${dest}/bin/pjsua"
-  for lib in gsmcodec ilbccodec speex g7221codec; do
+  for lib in gsmcodec ilbccodec speex; do      # fork #40: no g7221codec
     [[ -f "${dest}/lib/lib${lib}.a" ]] || die "lib${lib}.a was not built (codec missing)"
   done
   for f in "${dest}/bin/pjsua" "${dest}/lib/"*.a; do check_slice "${f}" "${arch}"; done

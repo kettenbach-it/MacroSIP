@@ -120,8 +120,9 @@
 #ifndef PJMEDIA_HAS_GSM_CODEC
 #  define PJMEDIA_HAS_GSM_CODEC             1
 #endif
+/* Fork #40: G.722.1 (Siren7/14) is dropped: Polycom's all-rights-reserved reference code (ADR 0015). */
 #ifndef PJMEDIA_HAS_G7221_CODEC
-#  define PJMEDIA_HAS_G7221_CODEC           1
+#  define PJMEDIA_HAS_G7221_CODEC           0
 #endif
 #ifndef PJMEDIA_HAS_L16_CODEC
 #  define PJMEDIA_HAS_L16_CODEC             0

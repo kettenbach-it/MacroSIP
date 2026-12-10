@@ -72,7 +72,7 @@ struct CodecsPane: View {
             } footerView: {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(L.codecsFooter)
-                    Text(L.codecsWidebandNote)
+                    Text(L.codecsWidebandNoG7221)      // fork #40
                 }
                 .fixedSize(horizontal: false, vertical: true)
             }
@@ -143,7 +143,7 @@ struct CodecsPane: View {
 /// The codecs of Settings › Codecs and which of them are on in a new installation.
 enum CodecCatalog {
     static let all = AppSettings.defaultCodecOrder + [
-        "G7221/16000/1", "G7221/32000/1", "GSM/8000/1", "iLBC/8000/1", "speex/8000/1", "speex/16000/1", "speex/32000/1",
+        "GSM/8000/1", "iLBC/8000/1", "speex/8000/1", "speex/16000/1", "speex/32000/1",
     ].filter { !AppSettings.defaultCodecOrder.contains($0) }
     static let onByDefault: Set<String> = ["opus/48000/2", "G722/16000/1", "PCMU/8000/1"]
 

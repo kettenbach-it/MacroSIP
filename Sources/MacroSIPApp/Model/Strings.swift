@@ -1008,6 +1008,8 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: codecs without G.722.1 (fork #40)
+    static var codecsWidebandNoG7221: String { loc("settings.codecs.footer.wideband2", "Wideband codecs (Opus, G.722, Speex 16 and 32 kHz) work only if the PBX supports them.") }
     // MARK: third-party licenses (fork #36)
     static var thirdPartyLicenses: String { loc("about.thirdParty", "Third-party licenses") }
     static var thirdPartyLicensesMenu: String { loc("menu.thirdParty", "Third-Party Licenses") }

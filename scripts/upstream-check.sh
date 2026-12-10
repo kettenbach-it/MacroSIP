@@ -17,6 +17,7 @@ set -u
 
 FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 '|scripts/(sign-dev|upstream-check|make-appintents|make-licenses)\.sh'\
+'|docs/adr/0015-drop-g7221\.md'\
 '|Sources/MacroSIPApp/Intents/.*'\
 '|Sources/MacroSIPApp/Model/DemoState\+(AppIntents|Licenses)\.swift'\
 '|Sources/MacroSIPApp/Platform/ThirdPartyLicenses\.swift'\
@@ -46,7 +47,7 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 FORK_ONLY_WORDS='quantum|mlkem|ml-kem|pqc|post-quantum|kettenbach|ktnbch|vicosmo|fork #|fork only|sign-dev'\
 '|FEATURES_NEW|upstream-check|cpjsua_call_redirect|forwardPrompt|forwardedNote|ForwardMenu|forwardSections'\
 '|SecurityGlyph|ConnectionSecurity|postQuantum|HeadsetController|HeadsetHID'\
-'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|compactTab|CompactTab|ServiceNumber|CallService|callNumber|NSServices|QuickKeyStripTracker|SPDX-License-Identifier|AccountEditButton|ThirdPartyLicenses|make-licenses|AccountQuantumBadge|accountsFooterEditButton'
+'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|compactTab|CompactTab|ServiceNumber|CallService|callNumber|NSServices|QuickKeyStripTracker|SPDX-License-Identifier|AccountEditButton|ThirdPartyLicenses|codecsWidebandNoG7221|disable-g7221|make-licenses|AccountQuantumBadge|accountsFooterEditButton'
 
 cd "$(dirname "$0")/.." || exit 2
 branch=${1:-$(git rev-parse --abbrev-ref HEAD)}
