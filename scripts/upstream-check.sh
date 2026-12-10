@@ -16,7 +16,9 @@
 set -u
 
 FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
-'|scripts/(sign-dev|upstream-check)\.sh'\
+'|scripts/(sign-dev|upstream-check|make-appintents)\.sh'\
+'|Sources/MacroSIPApp/Intents/.*'\
+'|Sources/MacroSIPApp/Model/DemoState\+AppIntents\.swift'\
 '|scripts/pjsip-patches/000[23]-'\
 '|Sources/CPJSUA/forward\.c'\
 '|Sources/MacroSIPCore/Engine/(ConnectionSecurity|Engine\+Security|Engine\+Forward)\.swift'\
