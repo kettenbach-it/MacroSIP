@@ -13,9 +13,10 @@ warn() { echo "warning: App Intents metadata skipped: $*" >&2; exit 0; }
 PROCESSOR="$(xcrun --find appintentsmetadataprocessor 2>/dev/null)" || warn "appintentsmetadataprocessor not found (needs Xcode)"
 case "$CONFIG" in debug) CFG=Debug ;; *) CFG=Release ;; esac
 # The newest object directory of the app module for this configuration (any architecture: the metadata is the same).
-MARKER="$(find "$ROOT/.build" -path "*/$CFG/*" -path "*MacroSIPApp*" -name MacroSIPIntents.swiftconstvalues -print0 2>/dev/null \
-  | xargs -0 ls -t 2>/dev/null | head -1)"
-[ -n "$MARKER" ] || warn "no Swift constant values for MacroSIPApp ($CFG)"
+# Debug writes one .swiftconstvalues per file; release (whole-module) one MacroSIPApp-primary.swiftconstvalues.
+MARKER="$(find "$ROOT/.build" -path "*/$CFG/*" -path "*MacroSIPApp*" -name '*.swiftconstvalues' -print0 2>/dev/null \
+  | xargs -0 grep -l CallContactIntent 2>/dev/null | xargs ls -t 2>/dev/null | head -1)"
+[ -n "$MARKER" ] || warn "no Swift constant values with the intents for MacroSIPApp ($CFG)"
 OBJ="$(dirname "$MARKER")"
 ARCH="$(basename "$OBJ")"
 
