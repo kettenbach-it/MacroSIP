@@ -10,8 +10,8 @@ Add an entry with every feature or fix merged into `main`.
 Fork #29, #30 · Upstream: no (fork only)
 
 - A call is **quantum-safe** when SRTP is active and its account's TLS connection uses an ML-KEM key exchange (the
-  SRTP keys travel inside it). The call screen shows **Quantum-safe** with an orbiting glyph in place of the SRTP
-  chip (tooltip with TLS version, group and cipher, and that the protection ends at the PBX); the incoming call shows
+  SRTP keys travel inside it). The call screen says **Quantum-safe call with** above the avatar, electrons orbit the
+  avatar, and "To the PBX · not end-to-end" replaces the SRTP chip (tooltip with TLS version, group and cipher); the incoming call shows
   the glyph after the account; the call log marks quantum-safe calls.
 - Hold music **From the PBX** (was "Off"): MacroSIP sends nothing on hold and the PBX plays its own music; default for
   new installations.

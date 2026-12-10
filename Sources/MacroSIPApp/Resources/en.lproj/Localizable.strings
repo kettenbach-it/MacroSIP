@@ -812,3 +812,5 @@
 "calllog.quantumSafe.help" = "This call was quantum-safe (post-quantum TLS and SRTP).";
 "settings.audio.holdMusic.pbx" = "From the PBX";
 "settings.audio.holdMusic.pbx.footer" = "The PBX plays its own music on hold, if it has one; otherwise the caller hears silence.";
+"call.quantumSafe.with" = "Quantum-safe call with";
+"call.quantumSafe.notE2E" = "To the PBX · not end-to-end";

@@ -37,7 +37,9 @@ struct SingleCallView: View {
         let name = model.name(for: call.remote)
         return VStack(spacing: compact ? 5 : 6) {
             // The warning takes the avatar's place so that the panel keeps fitting its 392 pt.
-            if model.poorWarning[call.id] == nil { AvatarView(name: name, size: compact ? 36 : 48, contact: model.contact(for: call.remote)) }
+            if model.isQuantumSafe(call) { QuantumSafeHeader(call: call) }      // fork #29: "Quantum-safe call with" + not end-to-end
+            if model.poorWarning[call.id] == nil { AvatarView(name: name, size: compact ? 36 : 48, contact: model.contact(for: call.remote))
+                .modifier(QuantumHalo(active: model.isQuantumSafe(call), size: compact ? 36 : 48)) }      // fork #29: orbits around the avatar
             Text(name).font(.system(size: 17, weight: .semibold)).lineLimit(1)
             Text(call.remote.number).font(.system(size: 12)).foregroundStyle(Theme.label2).lineLimit(1)
             LiveElapsed(call: call).font(.system(size: 22, weight: .light))
@@ -49,6 +51,7 @@ struct SingleCallView: View {
                 }
             }
             chips
+            if model.isQuantumSafe(call) { QuantumSafeScope(call: call) }      // fork #29: not end-to-end
             PoorConnectionBanner(call: call)
             if model.micDenied { micDenied }
             Spacer(minLength: 0)
@@ -89,9 +92,7 @@ struct SingleCallView: View {
             if let codec = codecDisplay(call.codec) {
                 CodecChip(call: call, codec: codec)
             }
-            if model.isQuantumSafe(call) {
-                QuantumSafeChip(call: call)      // fork #29
-            } else if call.isSecure {
+            if call.isSecure, !model.isQuantumSafe(call) {      // fork #29: a quantum-safe call says it above the avatar
                 Chip { Image(systemName: "lock.fill").font(.system(size: 9)); Text(L.callSRTP) }
                     .help(L.callSRTPHelp)
             }
