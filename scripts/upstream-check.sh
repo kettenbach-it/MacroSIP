@@ -36,6 +36,7 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 '|Sources/MacroSIPApp/Model/(AppModel\+CompactWindow|DemoState\+CompactWindow)\.swift'\
 '|Sources/MacroSIPApp/Views/Main/CompactWindowView\.swift'\
 '|Sources/MacroSIPApp/Platform/CallService\.swift'\
+'|Sources/MacroSIPApp/Views/Settings/AccountEditButton\.swift'\
 '|packaging/InfoPlist/[a-z]+\.lproj/ServicesMenu\.strings'\
 '|docs/superpowers/.*'\
 '|Tests/MacroSIPCoreTests/(ConnectionSecurityTests|PostQuantumOnlyTests|HeadsetControllerTests|QuickKeySlotsTests|MenuBarClickTests|PostQuantumCallTests|ServiceNumberTests|CompactWindowSettingTests)\.swift'\
@@ -44,7 +45,7 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 FORK_ONLY_WORDS='quantum|mlkem|ml-kem|pqc|post-quantum|kettenbach|ktnbch|vicosmo|fork #|fork only|sign-dev'\
 '|FEATURES_NEW|upstream-check|cpjsua_call_redirect|forwardPrompt|forwardedNote|ForwardMenu|forwardSections'\
 '|SecurityGlyph|ConnectionSecurity|postQuantum|HeadsetController|HeadsetHID'\
-'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|ServiceNumber|CallService|callNumber|NSServices|QuickKeyStripTracker|SPDX-License-Identifier'
+'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|ServiceNumber|CallService|callNumber|NSServices|AccountEditButton|AccountQuantumBadge|accountsFooterEditButton|QuickKeyStripTracker|SPDX-License-Identifier'
 
 cd "$(dirname "$0")/.." || exit 2
 branch=${1:-$(git rev-parse --abbrev-ref HEAD)}

@@ -14,6 +14,12 @@ Fork #26, PR #35 · Upstream: no (fork only)
   "Call back with MacroSIP", "Do Not Disturb in MacroSIP".
 - Built without an Xcode project: `scripts/make-appintents.sh` writes `Metadata.appintents` into the bundle.
   English titles for now.
+### Accounts list: a pencil to edit each account
+Fork #33, PR #34 · Upstream: no (fork only)
+
+- Settings › Accounts shows a pencil at the end of every row that opens the account editor; double-click still works.
+- Quantum-safe accounts carry the orbit glyph after their name (accent when connected with ML-KEM, grey when
+  "Post-quantum only" is set but not connected).
 
 ### Compact window and "Call with MacroSIP"
 Fork #8, PR #32 · Upstream: no (fork only)
