@@ -234,6 +234,10 @@ enum DemoState {
             model.openSettings(tab: .calls)
         case "compact":       // fork #8: the compact window with 30 quick keys and the favourites
             await compactDemo(model)
+        case "compact-call":  // fork #8, #29: the compact window during a quantum-safe call (avatar with electrons)
+            await compactDemo(model)
+            try? await Task.sleep(for: .seconds(0.5))
+            model.placeCall(to: "102", account: officeID)
         case "quick-keys-36", "quick-keys-36-bottom":      // fork #3: 30 keys in 36 slots
             await quickKeys36Demo(model, bottom: state == "quick-keys-36-bottom")
         case "quick-keys", "quick-keys-bottom":     // the panel (right / bottom) with eight keys, one ringing; Settings › Quick keys opens too

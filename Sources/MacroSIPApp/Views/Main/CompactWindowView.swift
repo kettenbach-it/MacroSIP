@@ -103,29 +103,43 @@ private struct CompactFavoriteRow: View {
     }
 }
 
-/// While a call is live: name, duration, and mute, hold and end.
+/// While a call is live: avatar (with the electrons when quantum-safe), name, duration, then Mute, Hold and End.
 private struct CompactCallBar: View {
     @Environment(AppModel.self) private var model
     let call: CallInfo
 
     var body: some View {
-        HStack(spacing: 8) {
-            if model.isQuantumSafe(call) { OrbitGlyphView(size: 14, animated: true).help(model.quantumSafeHelp(call)) }   // fork #29
-            VStack(alignment: .leading, spacing: 0) {
-                Text(model.name(for: call.remote)).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                LiveElapsed(call: call).font(.system(size: 11)).foregroundStyle(Theme.label2)
+        let name = model.name(for: call.remote)
+        let quantumSafe = model.isQuantumSafe(call)
+        VStack(spacing: 4) {
+            // As the full call screen: header, the avatar with the orbiting electrons of a quantum-safe call (#29).
+            if quantumSafe {
+                Text(L.callQuantumSafeWith).font(.system(size: 10.5, weight: .semibold)).foregroundStyle(Color.accentColor)
+                    .lineLimit(1).help(model.quantumSafeHelp(call))
             }
-            Spacer(minLength: 4)
-            barButton(call.isMuted ? "mic.slash.fill" : "mic.fill", L.callMute, active: call.isMuted) { model.toggleMute(call) }
-            barButton("pause.fill", L.callHold, active: call.isOnHold) { model.toggleHold(call) }
-            Button { model.hangup(call.id) } label: {
-                Image(systemName: "phone.down.fill").font(.system(size: 12)).foregroundStyle(.white)
-                    .frame(width: 30, height: 26).background(RoundedRectangle(cornerRadius: 7).fill(Theme.red))
+            AvatarView(name: name, size: 34, contact: model.contact(for: call.remote))
+                .modifier(QuantumHalo(active: quantumSafe, size: 34))
+            Text(name).font(.system(size: 13.5, weight: .semibold)).lineLimit(1)
+            HStack(spacing: 4) {
+                LiveElapsed(call: call)
+                if quantumSafe { Text("· \(L.callQuantumSafeNotE2E)").lineLimit(1) }
             }
-            .buttonStyle(.plain)
-            .help(L.callEnd)
-            .keyboardShortcut("d", modifiers: .command)
+            .font(.system(size: 10.5)).foregroundStyle(Theme.label2)
+            .help(quantumSafe ? model.quantumSafeHelp(call) : "")
+            HStack(spacing: 6) {
+                barButton(call.isMuted ? "mic.slash.fill" : "mic.fill", L.callMute, active: call.isMuted) { model.toggleMute(call) }
+                barButton("pause.fill", L.callHold, active: call.isOnHold) { model.toggleHold(call) }
+                Button { model.hangup(call.id) } label: {
+                    Image(systemName: "phone.down.fill").font(.system(size: 12)).foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 26).background(RoundedRectangle(cornerRadius: 7).fill(Theme.red))
+                }
+                .buttonStyle(.plain)
+                .help(L.callEnd)
+                .keyboardShortcut("d", modifiers: .command)
+            }
+            .padding(.top, 4)
         }
+        .frame(maxWidth: .infinity)
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
     }
@@ -134,7 +148,7 @@ private struct CompactCallBar: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 12))
                 .foregroundStyle(active ? Color.white : Color.primary)
-                .frame(width: 30, height: 26)
+                .frame(maxWidth: .infinity, minHeight: 26)
                 .background(RoundedRectangle(cornerRadius: 7).fill(active ? Theme.blue : Theme.fill2))
         }
         .buttonStyle(.plain)
