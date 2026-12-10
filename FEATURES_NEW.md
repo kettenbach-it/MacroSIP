@@ -7,7 +7,7 @@ Add an entry with every feature or fix merged into `main`.
 ## Features
 
 ### Compact window and "Call with MacroSIP"
-Fork #8 · Upstream: no (fork only)
+Fork #8, PR #32 · Upstream: no (fork only)
 
 - **Compact window** (View › Compact Window, ⌥⌘K, status bar button, Settings › General): a 280 pt strip with the
   number field, the call bar, quick keys in two columns with BLF lamps and the favourite contacts with presence;
