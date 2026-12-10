@@ -4,6 +4,9 @@
 import AppKit
 import MacroSIPCore
 
+/// Fork #37: the two tabs of the compact window.
+enum CompactTab: Hashable { case keys, contacts }
+
 /// Fork #8: the compact window, a narrow mode of the main window (number field, quick keys, favourites).
 extension AppModel {
     var compactWindow: Bool { settings.general.compactWindow }

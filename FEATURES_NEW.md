@@ -6,6 +6,12 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Compact window: a Contacts tab
+Fork #37 · Upstream: no (fork only)
+
+- The compact window has two tabs: **Keys & Favorites** (quick keys with BLF lamps, favourite contacts) and
+  **Contacts** (the full contact list with search and presence).
+
 ### Compact window and "Call with MacroSIP"
 Fork #8, PR #32 · Upstream: no (fork only)
 

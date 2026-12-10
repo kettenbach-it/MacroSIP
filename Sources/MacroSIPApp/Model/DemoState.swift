@@ -234,6 +234,9 @@ enum DemoState {
             model.openSettings(tab: .calls)
         case "compact":       // fork #8: the compact window with 30 quick keys and the favourites
             await compactDemo(model)
+        case "compact-contacts":      // fork #37: the compact window on its Contacts tab
+            await compactDemo(model)
+            model.compactTab = .contacts
         case "compact-call":  // fork #8, #29: the compact window during a quantum-safe call (avatar with electrons)
             await compactDemo(model)
             try? await Task.sleep(for: .seconds(0.5))

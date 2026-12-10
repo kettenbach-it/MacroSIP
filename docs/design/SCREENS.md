@@ -1934,6 +1934,7 @@ Settings › General › Compact Window (`GeneralSettings.compactWindow`, defaul
 | 2 | Account row, number field | As screen 1, with the contact and directory suggestions; Return calls. |
 | 3 | Ringing call | While a call rings: the incoming call content of 6.1 (the floating window may not appear while the main window is in front). |
 | 4 | Call bar | While a call is live, centred: when quantum-safe (#29) "Quantum-safe call with" (accent) above a 34 pt avatar with the orbiting electrons (as screen 5); name; duration, followed by "· To the PBX · not end-to-end" when quantum-safe; then Mute, Hold and End (⌘D) as three equal buttons. |
+| 4a | Tabs (fork #37) | Segmented control under the call bar: **Keys & Favorites** (`compact.tab.keys`; rows 5–7) and **Contacts** (the Contacts tab of screen 2: search, Favorites section, letters, presence, context menu). `AppModel.compactTab`, default Keys & Favorites. |
 | 5 | Quick keys | Header "Quick keys", the keys in two columns with BLF lamps (as the bottom strip cells); ⌘1–⌘9 as always. The Right/Bottom panel is not shown in compact mode. |
 | 6 | Favorites | Header "Favorites" (`compact.favorites`): favourite contacts with a number, by name; presence dot (when watched), name, number; a click calls the default number. |
 | 7 | Empty | Neither keys nor favourites: "Add quick keys in Settings › Quick keys, or mark contacts as favourites." |
