@@ -1,3 +1,5 @@
+/* Copyright © 2026 Volker Kettenbach (ktnbch). Part of the fork kettenbach-it/MacroSIP of HSMM/MacroSIP.
+ * SPDX-License-Identifier: GPL-2.0-or-later */
 /* Forward a ringing call without answering it (fork #1; ENGINE.md "Forwarding a ringing call").
  * Kept apart from shim.c, which follows upstream. */
 #include "CPJSUA.h"
