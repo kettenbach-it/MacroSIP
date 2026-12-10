@@ -32,11 +32,13 @@ struct QuickKeysPane: View {
                     .frame(width: 210)
                 }
                 FormDivider()
+                QuickKeySlotsRow()      // fork #3
+                FormDivider()
                 FormRow(label: L.quickKeysPickupLabel, help: L.quickKeysPickupSub) {
                     PickupCodeField()
                 }
             }, footerView: {
-                Text(L.quickKeysShortcutsNote).fixedSize(horizontal: false, vertical: true)
+                Text(L.quickKeysShortcutsNoteAny)      // fork #3.fixedSize(horizontal: false, vertical: true)
             })
         }
         .onAppear {
@@ -80,7 +82,7 @@ struct QuickKeysPane: View {
         return VStack(spacing: 0) {
             header
             Divider().opacity(0.7)
-            ForEach(0..<QuickKeysSettings.maxKeys, id: \.self) { i in
+            ForEach(0..<model.quickKeySlots, id: \.self) { i in      // fork #3: was maxKeys
                 row(i, key: i < keys.count ? keys[i] : nil)
                 Divider().opacity(0.4)
             }
@@ -196,13 +198,13 @@ struct QuickKeysPane: View {
     private var footer: some View {
         let count = model.quickKeyList.count
         return HStack(spacing: 4) {
-            footerButton("plus", help: L.quickKeysAdd, disabled: count >= QuickKeysSettings.maxKeys) { addRow() }
+            footerButton("plus", help: L.quickKeysAdd, disabled: count >= model.quickKeySlots) { addRow() }
             footerButton("minus", help: L.quickKeysRemove, disabled: selectedKey == nil) {
                 commitAll()
                 if let k = selectedKey { model.removeQuickKey(k.id); model.quickKeys.selectedRow = nil }
             }
             Spacer(minLength: 0)
-            Text(L.quickKeysCount(count)).font(.system(size: 11.5)).foregroundStyle(Theme.label2)
+            Text(L.quickKeysCountOf(count, model.quickKeySlots))      // fork #3.font(.system(size: 11.5)).foregroundStyle(Theme.label2)
         }
         .padding(.horizontal, 8).frame(height: 28)
         .background(Color.primary.opacity(0.03))
@@ -229,7 +231,7 @@ struct QuickKeysPane: View {
         commitAll()
         model.normalizeQuickKeys()
         let row = model.settings.quickKeys.keys.count
-        guard row < QuickKeysSettings.maxKeys else { return }
+        guard row < model.quickKeySlots else { return }      // fork #3
         model.quickKeys.selectedRow = row
         focusTracked = true
         focus = .name(row)
@@ -274,7 +276,7 @@ struct QuickKeysPane: View {
         model.updateSettings { s in
             if i < s.quickKeys.keys.count {
                 change(&s.quickKeys.keys[i])
-            } else if s.quickKeys.keys.count < QuickKeysSettings.maxKeys {
+            } else if s.quickKeys.keys.count < s.quickKeys.slots {      // fork #3
                 var k = QuickKey()
                 change(&k)
                 s.quickKeys.keys.append(k)

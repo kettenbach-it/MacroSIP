@@ -1008,4 +1008,8 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: quick key slots (fork #3, SCREENS.md 11)
+    static var quickKeysSlotsLabel: String { loc("quickkeys.slots.label", "Number of keys") }
+    static func quickKeysCountOf(_ n: Int, _ total: Int) -> String { loc("quickkeys.count.of", "\(n) of \(total) keys") }
+    static var quickKeysShortcutsNoteAny: String { loc("quickkeys.shortcuts.note2", "⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. The other keys are click-only.") }
 }
