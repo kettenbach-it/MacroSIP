@@ -824,3 +824,7 @@
 "compact.show" = "Compact window";
 "compact.hide" = "Full window";
 "service.noNumber" = "The selected text contains no phone number.";
+
+/* account list edit button (fork) */
+"accounts.editRow.help" = "Edit %@";
+"accounts.list.footer.edit" = "Click the pencil (or double-click an account) to edit it. Drag to reorder; the order is used in the account picker and the status bar.";

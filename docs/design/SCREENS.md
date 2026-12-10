@@ -1184,7 +1184,7 @@ Note for incoming window: shows the countdown and Cancel whenever auto-answer wi
 
 ## 9. Account editor
 
-Screen 09. Sheet on Settings › Accounts. 500 pt wide (460 in the mockup; widened so the Russian button labels fit). Opens from "+", "Edit…" and double-click. Title "Edit Account" for existing accounts (`account.title.edit`); "New Account" for new (proposed).
+Screen 09. Sheet on Settings › Accounts. 500 pt wide (460 in the mockup; widened so the Russian button labels fit). Opens from "+", "Edit…", double-click and (fork #33) the pencil button at the end of every account row (tooltip "Edit <name>", `accounts.editRow.help`; white on the selected row). Title "Edit Account" for existing accounts (`account.title.edit`); "New Account" for new (proposed).
 
 ### Layout (top to bottom)
 
@@ -1596,7 +1596,7 @@ Strings marked "(proposed)" are not in the mockups; they are needed by the spec 
 | | When a link is opened | `settings.general.links.onOpen` | |
 | | “Only fill the dial field” lets you check the number first. | `settings.general.links.onOpen.help` | |
 | | Ask before calling | `settings.general.links.askBeforeCalling` | Popup value. |
-| | Accounts list header and footer: "Double-click an account to edit it. Drag to reorder; the order is used in the account pop-up and the status bar." | `accounts.list.footer` | |
+| | Accounts list header and footer: "Double-click an account to edit it. Drag to reorder; the order is used in the account pop-up and the status bar." | `accounts.list.footer` | Fork #33: replaced by `accounts.list.footer.edit` "Click the pencil (or double-click an account) to edit it. …" |
 | | Name, Address, Transport, Status | `accounts.column.name`, `accounts.column.address`, `accounts.column.transport`, `accounts.column.status` | Table headers. |
 | | Default | `accounts.badge.default` | |
 | | Registered | `accounts.status.registered` | |
