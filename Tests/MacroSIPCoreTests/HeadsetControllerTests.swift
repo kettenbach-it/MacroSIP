@@ -73,6 +73,11 @@ final class FakeIOKit: HeadsetHID, @unchecked Sendable {
     private(set) var ownDevices: [Device] = []
     private(set) var services: [Service] = []
     private(set) var deliveredValues = 0
+    /// Input Monitoring for this process (#27). Granted by default, so the older tests behave as before.
+    var access: HeadsetListenAccess = .granted
+    /// What the user answers when the system prompt appears.
+    var accessAfterPrompt: HeadsetListenAccess = .granted
+    private(set) var prompts = 0
 
     var violations: [String] { lock.withLockUnchecked { _violations } }
 
@@ -201,6 +206,16 @@ final class FakeIOKit: HeadsetHID, @unchecked Sendable {
     // MARK: HeadsetHID: properties
 
     func registryEntryID(_ device: Device) -> UInt64 { device.service.id }
+    func usagePairs(_ device: Device) -> [HeadsetUsagePair] {
+        device.service.collections.map { HeadsetUsagePair(page: UInt32($0.page), usage: UInt32($0.usage)) }
+    }
+    func listenAccess() -> HeadsetListenAccess { lock.withLockUnchecked { access } }
+    func requestListenAccess() -> Bool {
+        lock.withLockUnchecked {
+            if access == .undetermined { prompts += 1; access = accessAfterPrompt }
+            return access == .granted
+        }
+    }
     func productName(_ device: Device) -> String? { device.service.product }
     func elements(_ device: Device, page: UInt32) -> [Element] { device.service.elements.filter { $0.page == page } }
     func kind(_ element: Element) -> HeadsetHIDElementKind { element.kind }
@@ -241,6 +256,12 @@ final class FakeIOKit: HeadsetHID, @unchecked Sendable {
         lock.withLockUnchecked {
             if device.cancelled { _violations.append("IOHIDDeviceOpen after cancel") }
             if device.service.openRefused { return Self.notPermitted }
+            // Opening a keyboard-like device without Input Monitoring makes macOS prompt (#27).
+            if HeadsetController<FakeIOKit>.needsInputMonitoring(device.service.collections.map { HeadsetUsagePair(page: UInt32($0.page), usage: UInt32($0.usage)) }),
+               access != .granted {
+                _violations.append("IOHIDDeviceOpen of a keyboard-like device without Input Monitoring (macOS prompts)")
+                if access == .denied { return Self.notPermitted }
+            }
             device.opened = true
             return 0
         }
@@ -343,6 +364,7 @@ final class HeadsetHarness: @unchecked Sendable {
     private let lock = OSAllocatedUnfairLock()
     private var _events: [HeadsetEvent] = []
     private var _names: [String?] = []
+    private var _waiting: [String?] = []
     private var _logs: [String] = []
     private var _now: TimeInterval = 1000
     private(set) var controller: HeadsetController<FakeIOKit>!
@@ -353,8 +375,13 @@ final class HeadsetHarness: @unchecked Sendable {
             log: { [weak self] _, text in self?.record(log: text) },
             now: { [weak self] in self?.currentTime() ?? 0 },
             handler: { [weak self] e in self?.record(event: e) },
-            deviceChanged: { [weak self] n in self?.record(name: n) })
+            deviceChanged: { [weak self] n in self?.record(name: n) },
+            permissionChanged: { [weak self] w in self?.record(waiting: w) })
     }
+
+    /// The device names reported as waiting for Input Monitoring, in order (#27).
+    var waiting: [String?] { lock.withLockUnchecked { _waiting } }
+    private func record(waiting w: String?) { lock.withLockUnchecked { _waiting.append(w) } }
 
     var events: [HeadsetEvent] { lock.withLockUnchecked { _events } }
     var names: [String?] { lock.withLockUnchecked { _names } }
@@ -636,5 +663,119 @@ struct HeadsetControllerTests {
         hid.registerInputValueCallback(managersObject) { _ in }
         #expect(hid.violations.count == 1)
         #expect(hid.violations.first?.contains("#14") == true)
+    }
+}
+
+// MARK: - Input Monitoring (#27)
+
+/// Never trigger the Input Monitoring prompt by surprise: keyboard-like devices (Keyboard, Keypad or Consumer
+/// Control usage pairs) are opened only once the permission is granted; the prompt comes only from `requestAccess()`.
+@Suite("Headset buttons: Input Monitoring")
+struct HeadsetInputMonitoringTests {
+    typealias Controller = HeadsetController<FakeIOKit>
+
+    @Test func keyboardLikePairs() {
+        func pairs(_ p: [(UInt32, UInt32)]) -> [HeadsetUsagePair] { p.map { HeadsetUsagePair(page: $0.0, usage: $0.1) } }
+        #expect(Controller.needsInputMonitoring(pairs([(0x0C, 0x01)])))
+        #expect(Controller.needsInputMonitoring(pairs([(0x0B, 0x05), (0x0C, 0x01)])))
+        #expect(Controller.needsInputMonitoring(pairs([(0x01, 0x06)])))
+        #expect(Controller.needsInputMonitoring(pairs([(0x01, 0x07)])))
+        #expect(!Controller.needsInputMonitoring(pairs([(0x0B, 0x05)])))
+        #expect(!Controller.needsInputMonitoring(pairs([(0x0B, 0x01), (0xFF00, 0x05)])))
+    }
+
+    @Test func keyboardLikeDeviceWaitsWithoutPrompt() async {
+        let h = HeadsetHarness()
+        h.hid.access = .undetermined
+        let s = TestHeadsets.engage75()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
+        #expect(h.hid.prompts == 0)
+        #expect(h.hid.ownDevices.allSatisfy { !$0.opened })
+        #expect(h.names.isEmpty)
+        #expect(h.waiting.last == "Jabra Engage 75")
+        #expect(h.logs.contains { $0.contains("Jabra Engage 75 needs Input Monitoring") })
+        await h.press(s, HeadsetReportDecoder.hookSwitch, 1)
+        #expect(h.events.isEmpty)
+    }
+
+    @Test func pureTelephonyDeviceOpensWithoutPermission() async {
+        let h = HeadsetHarness()
+        h.hid.access = .undetermined
+        let s = TestHeadsets.telephonyOnly()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
+        #expect(h.names.last == "Desk Handset")
+        #expect(h.waiting.allSatisfy { $0 == nil })
+    }
+
+    @Test func requestPromptsOnceAndOpensTheWaitingDevice() async {
+        let h = HeadsetHarness()
+        h.hid.access = .undetermined
+        h.hid.accessAfterPrompt = .granted
+        let s = TestHeadsets.engage75()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        h.controller.requestAccess()
+        await h.settle()
+        await h.settle()
+        #expect(h.hid.prompts == 1)
+        #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
+        #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.waiting.last == .some(nil))
+        await h.press(s, HeadsetReportDecoder.hookSwitch, 1)
+        #expect(h.events == [.offHook])
+    }
+
+    @Test func grantInSystemSettingsIsPickedUpByRecheck() async {
+        let h = HeadsetHarness()
+        h.hid.access = .denied
+        let s = TestHeadsets.engage75()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.waiting.last == "Jabra Engage 75")
+        h.controller.requestAccess()            // denied: no prompt (the app opens System Settings instead)
+        await h.settle()
+        #expect(h.hid.prompts == 0)
+        h.controller.recheckAccess()            // still denied: nothing happens
+        await h.settle()
+        #expect(h.names.isEmpty)
+        h.hid.access = .granted                 // the user switched it on in System Settings
+        h.controller.recheckAccess()
+        await h.settle()
+        await h.settle()
+        #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.waiting.last == .some(nil))
+        #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
+    }
+
+    @Test func unplugClearsTheWaitingDevice() async {
+        let h = HeadsetHarness()
+        h.hid.access = .undetermined
+        let s = TestHeadsets.telephonyInConsumer()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.waiting.last == "Consumer Headset")
+        h.hid.unplug(s)
+        await h.settle()
+        #expect(h.waiting.last == .some(nil))
+    }
+
+    @Test func grantedAccessOpensAsBefore() async {
+        let h = HeadsetHarness()
+        let s = TestHeadsets.engage75()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.waiting.allSatisfy { $0 == nil })
+        #expect(h.hid.violations.isEmpty)
     }
 }

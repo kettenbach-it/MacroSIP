@@ -14,14 +14,20 @@ import Foundation
 /// and ask for Input Monitoring); each telephony device gets its own device object created from the
 /// service, whose input value callback and queue are set before it is activated. A device that
 /// matches both the Telephony and the Consumer Control criteria arrives twice from the manager (two
-/// objects for one service), so devices are keyed by their registry entry ID. A Telephony-page
-/// collection opens without a prompt; a device that exposes its telephony controls only inside a
-/// Consumer Control collection may be refused by macOS (Input Monitoring): the failure is logged and
-/// the device ignored. Everything HID does happens on `queue`; events reach the main actor through
+/// objects for one service), so devices are keyed by their registry entry ID.
+///
+/// Input Monitoring (#27): opening a keyboard-like device (a Keyboard, Keypad or Consumer Control
+/// collection, `needsInputMonitoring`) makes macOS show the Input Monitoring prompt. Such a device is
+/// opened only once the permission is granted (`listenAccess`, which never prompts); until then it is
+/// reported through `permissionChanged` and left closed. The prompt comes only from `requestAccess()`
+/// (Settings › Audio, "Allow…"); `recheckAccess()` picks up a grant made in System Settings. A device
+/// with only Telephony-page collections opens without a permission. Everything HID does happens on `queue`; events reach the main actor through
 /// `handler`. Bluetooth headsets whose buttons speak HFP (AT commands) are not HID telephony devices.
 public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
     public typealias Handler = @MainActor @Sendable (HeadsetEvent) -> Void
     public typealias DeviceHandler = @MainActor @Sendable (String?) -> Void
+    /// Name of a headset left closed until Input Monitoring is granted; nil = none (#27).
+    public typealias PermissionHandler = @MainActor @Sendable (String?) -> Void
     public enum LogLevel: Sendable { case debug, info, error }
     public typealias Log = @Sendable (LogLevel, String) -> Void
 
@@ -44,6 +50,7 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.hsmm.macrosip.headset-buttons")
     private let handler: Handler
     private let deviceHandler: DeviceHandler
+    private let permissionHandler: PermissionHandler?
     private let log: Log
     private let now: @Sendable () -> TimeInterval
     // Queue-confined state.
@@ -51,15 +58,25 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
     private var devices: [UInt64: Device] = [:]     // registry entry ID of the service -> device
     private var order: [UInt64] = []
     private var desired = HeadsetIndicators()
+    private var waiting: [UInt64: String] = [:]     // keyboard-like devices left closed until Input Monitoring is granted
+    private var waitingOrder: [UInt64] = []
 
     public init(hid: HID, log: @escaping Log,
                 now: @escaping @Sendable () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
-                handler: @escaping Handler, deviceChanged: @escaping DeviceHandler) {
+                handler: @escaping Handler, deviceChanged: @escaping DeviceHandler,
+                permissionChanged: PermissionHandler? = nil) {
         self.hid = hid
         self.log = log
         self.now = now
         self.handler = handler
         self.deviceHandler = deviceChanged
+        self.permissionHandler = permissionChanged
+    }
+
+    /// Keyboard (0x01/0x06), Keypad (0x01/0x07) or Consumer Control (0x0C/0x01): macOS asks for Input
+    /// Monitoring when such a device is opened.
+    public static func needsInputMonitoring(_ pairs: [HeadsetUsagePair]) -> Bool {
+        pairs.contains { ($0.page == 0x01 && ($0.usage == 0x06 || $0.usage == 0x07)) || ($0.page == consumerPage && $0.usage == 0x01) }
     }
 
     // MARK: - Lifecycle
@@ -68,21 +85,64 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
     public func start() {
         queue.async { [self] in
             guard manager == nil else { return }
-            let m = hid.createManager(matching: [
-                ["DeviceUsagePage": Int(HeadsetReportDecoder.telephonyPage)],
-                ["DeviceUsagePage": Int(Self.consumerPage), "DeviceUsage": 0x01],
-            ])
-            hid.registerMatchingCallback(m) { [unowned self] device in deviceMatched(device) }
-            hid.registerRemovalCallback(m) { [unowned self] device in deviceRemoved(device) }
-            // No input value callback on the manager: it only delivers values of devices the manager itself
-            // opened, and the devices here are opened one by one (see `deviceMatched`).
-            hid.setDispatchQueue(m, queue)              // devices it finds are scheduled on the same queue
-            // After stop(): the manager and this controller live until the last queued callback is done.
-            hid.setCancelHandler(m) { _ = m; _ = self }
-            manager = m
-            hid.activate(m)
-            log(.info, "headset buttons: listening for HID telephony devices")
+            log(.info, "headset buttons: Input Monitoring \(Self.describe(hid.listenAccess()))")
+            startMatching()
         }
+    }
+
+    private static func describe(_ access: HeadsetListenAccess) -> String {
+        switch access {
+        case .granted: return "granted"
+        case .denied: return "denied"
+        case .undetermined: return "not decided yet"
+        }
+    }
+
+    /// Creates and activates the manager; devices already plugged in arrive through the matching callback (queue).
+    private func startMatching() {
+        let m = hid.createManager(matching: [
+            ["DeviceUsagePage": Int(HeadsetReportDecoder.telephonyPage)],
+            ["DeviceUsagePage": Int(Self.consumerPage), "DeviceUsage": 0x01],
+        ])
+        hid.registerMatchingCallback(m) { [unowned self] device in deviceMatched(device) }
+        hid.registerRemovalCallback(m) { [unowned self] device in deviceRemoved(device) }
+        // No input value callback on the manager: it only delivers values of devices the manager itself
+        // opened, and the devices here are opened one by one (see `deviceMatched`).
+        hid.setDispatchQueue(m, queue)              // devices it finds are scheduled on the same queue
+        // After stop(): the manager and this controller live until the last queued callback is done.
+        hid.setCancelHandler(m) { _ = m; _ = self }
+        manager = m
+        hid.activate(m)
+        log(.info, "headset buttons: listening for HID telephony devices")
+    }
+
+    /// Settings › Audio "Allow…": shows the system prompt when the user has not decided yet (the only place
+    /// that prompts), then opens the waiting devices if access was granted.
+    public func requestAccess() {
+        queue.async { [self] in
+            if hid.listenAccess() == .undetermined {
+                log(.info, "headset buttons: asking for Input Monitoring")
+                _ = hid.requestListenAccess()
+            }
+            openWaitingIfGranted()
+        }
+    }
+
+    /// Opens the waiting devices once Input Monitoring has been granted (for example in System Settings).
+    public func recheckAccess() {
+        queue.async { [self] in openWaitingIfGranted() }
+    }
+
+    /// Restarts matching so the waiting devices arrive again; devices already open are skipped (queue).
+    private func openWaitingIfGranted() {
+        guard let old = manager, !waiting.isEmpty, hid.listenAccess() == .granted else { return }
+        log(.info, "headset buttons: Input Monitoring granted, opening \(waitingOrder.compactMap { waiting[$0] }.joined(separator: ", "))")
+        waiting.removeAll()
+        waitingOrder.removeAll()
+        publishWaiting()
+        manager = nil
+        hid.cancel(old)
+        startMatching()
     }
 
     /// Switches the LEDs off, forgets the devices and stops matching. `start()` may be called again later.
@@ -98,8 +158,12 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
             let hadDevices = !devices.isEmpty
             devices.removeAll()
             order.removeAll()
+            let hadWaiting = !waiting.isEmpty
+            waiting.removeAll()
+            waitingOrder.removeAll()
             hid.cancel(m)
             if hadDevices { publishDevice() }
+            if hadWaiting { publishWaiting() }
             log(.info, "headset buttons: stopped")
         }
     }
@@ -155,6 +219,16 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
         let momentary = hook.map { hid.hasPreferredState($0) } ?? true
         let usages = inputs.map { "0x" + String(hid.usage($0), radix: 16) }.joined(separator: " ")
         let shown = name?.isEmpty == false ? name! : "HID telephony device"
+        // A keyboard-like device is opened only with Input Monitoring: opening it otherwise prompts (#27).
+        if Self.needsInputMonitoring(hid.usagePairs(matched)), hid.listenAccess() != .granted {
+            if waiting[k] == nil {
+                waiting[k] = shown
+                waitingOrder.append(k)
+                log(.info, "headset buttons: \(shown) needs Input Monitoring for its buttons, not opened (Settings › Audio)")
+                publishWaiting()
+            }
+            return
+        }
         // Our own object for the service: the manager's is already activated, and registering a
         // callback on it traps ("Device has already been activated/cancelled", SIGTRAP).
         guard let device = hid.createDevice(sameServiceAs: matched) else {
@@ -187,6 +261,10 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
 
     private func deviceRemoved(_ device: HID.Device) {
         let k = hid.registryEntryID(device)
+        if waiting.removeValue(forKey: k) != nil {
+            waitingOrder.removeAll { $0 == k }
+            publishWaiting()
+        }
         guard let d = devices[k] else { return }
         release(k)
         devices[k] = nil
@@ -201,6 +279,12 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
         guard let d = devices[key] else { return }
         hid.close(d.ref)
         hid.cancel(d.ref)
+    }
+
+    private func publishWaiting() {
+        guard let permissionHandler else { return }
+        let name = waitingOrder.first.flatMap { waiting[$0] }
+        DispatchQueue.main.async { MainActor.assumeIsolated { permissionHandler(name) } }
     }
 
     private func publishDevice() {

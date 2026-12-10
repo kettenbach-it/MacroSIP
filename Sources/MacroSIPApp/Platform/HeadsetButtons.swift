@@ -88,6 +88,15 @@ final class IOKitHID: HeadsetHID {
         return id
     }
 
+    func usagePairs(_ device: IOHIDDevice) -> [HeadsetUsagePair] {
+        let pairs = IOHIDDeviceGetProperty(device, kIOHIDDeviceUsagePairsKey as CFString) as? [[String: Any]] ?? []
+        return pairs.compactMap { p in
+            guard let page = (p[kIOHIDDeviceUsagePageKey] as? NSNumber)?.uint32Value,
+                  let usage = (p[kIOHIDDeviceUsageKey] as? NSNumber)?.uint32Value else { return nil }
+            return HeadsetUsagePair(page: page, usage: usage)
+        }
+    }
+
     func productName(_ device: IOHIDDevice) -> String? {
         IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String
     }
@@ -146,4 +155,16 @@ final class IOKitHID: HeadsetHID {
         let v = IOHIDValueCreateWithIntegerValue(kCFAllocatorDefault, element, mach_absolute_time(), value)
         return IOHIDDeviceSetValue(device, element, v)
     }
+
+    // MARK: Input Monitoring (#27)
+
+    func listenAccess() -> HeadsetListenAccess {
+        switch IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) {
+        case kIOHIDAccessTypeGranted: return .granted
+        case kIOHIDAccessTypeDenied: return .denied
+        default: return .undetermined
+        }
+    }
+
+    func requestListenAccess() -> Bool { IOHIDRequestAccess(kIOHIDRequestTypeListenEvent) }
 }
