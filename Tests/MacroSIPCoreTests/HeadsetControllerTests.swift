@@ -350,6 +350,12 @@ enum TestHeadsets {
     }
 
     /// A keyboard's media keys: Consumer Control without telephony elements.
+    /// A keyboard with call keys: Keyboard and Telephony collections in one service (#27: needs Input Monitoring).
+    static func keyboardWithPhoneKeys(id: UInt64 = 0x6001) -> FakeIOKit.Service {
+        FakeIOKit.Service(id: id, product: "Phone Keyboard", collections: [(0x01, 0x06), (0x0B, 0x01)],
+                          elements: [E(0x0B, 0x20, .inputButton, preferredState: true), E(0x0B, 0x2F, .inputButton)])
+    }
+
     static func mediaKeys(id: UInt64 = 0x5001) -> FakeIOKit.Service {
         FakeIOKit.Service(id: id, product: "Keyboard", collections: [(0x0C, 0x01)],
                           elements: [E(0x0C, 0xE9, .inputButton), E(0x0C, 0xEA, .inputButton), E(0x0C, 0xCD, .inputButton)])
@@ -677,7 +683,10 @@ struct HeadsetInputMonitoringTests {
     @Test func keyboardLikePairs() {
         func pairs(_ p: [(UInt32, UInt32)]) -> [HeadsetUsagePair] { p.map { HeadsetUsagePair(page: $0.0, usage: $0.1) } }
         #expect(Controller.needsInputMonitoring(pairs([(0x0C, 0x01)])))
-        #expect(Controller.needsInputMonitoring(pairs([(0x0B, 0x05), (0x0C, 0x01)])))
+        // A Telephony collection next to Consumer Control (Jabra Engage 75) opens without it: seen on a Mac where
+        // Input Monitoring was denied for MacroSIP and the headset still opened.
+        #expect(!Controller.needsInputMonitoring(pairs([(0x0B, 0x05), (0x0C, 0x01)])))
+        #expect(Controller.needsInputMonitoring(pairs([(0x0B, 0x05), (0x01, 0x06)])))
         #expect(Controller.needsInputMonitoring(pairs([(0x01, 0x06)])))
         #expect(Controller.needsInputMonitoring(pairs([(0x01, 0x07)])))
         #expect(!Controller.needsInputMonitoring(pairs([(0x0B, 0x05)])))
@@ -687,7 +696,7 @@ struct HeadsetInputMonitoringTests {
     @Test func keyboardLikeDeviceWaitsWithoutPrompt() async {
         let h = HeadsetHarness()
         h.hid.access = .undetermined
-        let s = TestHeadsets.engage75()
+        let s = TestHeadsets.keyboardWithPhoneKeys()
         h.hid.plug(s)
         h.controller.start()
         await h.settle()
@@ -695,8 +704,8 @@ struct HeadsetInputMonitoringTests {
         #expect(h.hid.prompts == 0)
         #expect(h.hid.ownDevices.allSatisfy { !$0.opened })
         #expect(h.names.isEmpty)
-        #expect(h.waiting.last == "Jabra Engage 75")
-        #expect(h.logs.contains { $0.contains("Jabra Engage 75 needs Input Monitoring") })
+        #expect(h.waiting.last == "Phone Keyboard")
+        #expect(h.logs.contains { $0.contains("Phone Keyboard needs Input Monitoring") })
         await h.press(s, HeadsetReportDecoder.hookSwitch, 1)
         #expect(h.events.isEmpty)
     }
@@ -717,7 +726,7 @@ struct HeadsetInputMonitoringTests {
         let h = HeadsetHarness()
         h.hid.access = .undetermined
         h.hid.accessAfterPrompt = .granted
-        let s = TestHeadsets.engage75()
+        let s = TestHeadsets.keyboardWithPhoneKeys()
         h.hid.plug(s)
         h.controller.start()
         await h.settle()
@@ -726,20 +735,20 @@ struct HeadsetInputMonitoringTests {
         await h.settle()
         #expect(h.hid.prompts == 1)
         #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
-        #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.names.last == "Phone Keyboard")
         #expect(h.waiting.last == .some(nil))
         await h.press(s, HeadsetReportDecoder.hookSwitch, 1)
-        #expect(h.events == [.offHook])
+        #expect(h.events == [.hookPress])
     }
 
     @Test func grantInSystemSettingsIsPickedUpByRecheck() async {
         let h = HeadsetHarness()
         h.hid.access = .denied
-        let s = TestHeadsets.engage75()
+        let s = TestHeadsets.keyboardWithPhoneKeys()
         h.hid.plug(s)
         h.controller.start()
         await h.settle()
-        #expect(h.waiting.last == "Jabra Engage 75")
+        #expect(h.waiting.last == "Phone Keyboard")
         h.controller.requestAccess()            // denied: no prompt (the app opens System Settings instead)
         await h.settle()
         #expect(h.hid.prompts == 0)
@@ -750,7 +759,7 @@ struct HeadsetInputMonitoringTests {
         h.controller.recheckAccess()
         await h.settle()
         await h.settle()
-        #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.names.last == "Phone Keyboard")
         #expect(h.waiting.last == .some(nil))
         #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
     }
@@ -768,13 +777,25 @@ struct HeadsetInputMonitoringTests {
         #expect(h.waiting.last == .some(nil))
     }
 
-    @Test func grantedAccessOpensAsBefore() async {
+    @Test func engage75OpensWithoutPermission() async {
         let h = HeadsetHarness()
+        h.hid.access = .denied
         let s = TestHeadsets.engage75()
         h.hid.plug(s)
         h.controller.start()
         await h.settle()
         #expect(h.names.last == "Jabra Engage 75")
+        #expect(h.waiting.allSatisfy { $0 == nil })
+        #expect(h.hid.violations.isEmpty, "\(h.hid.violations)")
+    }
+
+    @Test func grantedAccessOpensAsBefore() async {
+        let h = HeadsetHarness()
+        let s = TestHeadsets.keyboardWithPhoneKeys()
+        h.hid.plug(s)
+        h.controller.start()
+        await h.settle()
+        #expect(h.names.last == "Phone Keyboard")
         #expect(h.waiting.allSatisfy { $0 == nil })
         #expect(h.hid.violations.isEmpty)
     }

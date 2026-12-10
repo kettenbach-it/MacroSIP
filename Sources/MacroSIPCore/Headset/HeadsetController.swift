@@ -16,8 +16,8 @@ import Foundation
 /// matches both the Telephony and the Consumer Control criteria arrives twice from the manager (two
 /// objects for one service), so devices are keyed by their registry entry ID.
 ///
-/// Input Monitoring (#27): opening a keyboard-like device (a Keyboard, Keypad or Consumer Control
-/// collection, `needsInputMonitoring`) makes macOS show the Input Monitoring prompt. Such a device is
+/// Input Monitoring (#27): opening a keyboard-like device (a Keyboard or Keypad collection, or Consumer
+/// Control without a Telephony collection, `needsInputMonitoring`) makes macOS show the Input Monitoring prompt. Such a device is
 /// opened only once the permission is granted (`listenAccess`, which never prompts); until then it is
 /// reported through `permissionChanged` and left closed. The prompt comes only from `requestAccess()`
 /// (Settings › Audio, "Allow…"); `recheckAccess()` picks up a grant made in System Settings. A device
@@ -73,10 +73,15 @@ public final class HeadsetController<HID: HeadsetHID>: @unchecked Sendable {
         self.permissionHandler = permissionChanged
     }
 
-    /// Keyboard (0x01/0x06), Keypad (0x01/0x07) or Consumer Control (0x0C/0x01): macOS asks for Input
-    /// Monitoring when such a device is opened.
+    /// Keyboard (0x01/0x06) or Keypad (0x01/0x07), or Consumer Control (0x0C/0x01) without a Telephony-page
+    /// collection: macOS may ask for Input Monitoring when such a device is opened. A Consumer Control collection
+    /// next to a Telephony one (Jabra Engage 75) opens without it: seen on a Mac where Input Monitoring was denied
+    /// for MacroSIP and the headset still opened.
     public static func needsInputMonitoring(_ pairs: [HeadsetUsagePair]) -> Bool {
-        pairs.contains { ($0.page == 0x01 && ($0.usage == 0x06 || $0.usage == 0x07)) || ($0.page == consumerPage && $0.usage == 0x01) }
+        let keyboard = pairs.contains { $0.page == 0x01 && ($0.usage == 0x06 || $0.usage == 0x07) }
+        let consumer = pairs.contains { $0.page == consumerPage && $0.usage == 0x01 }
+        let telephony = pairs.contains { $0.page == HeadsetReportDecoder.telephonyPage }
+        return keyboard || (consumer && !telephony)
     }
 
     // MARK: - Lifecycle

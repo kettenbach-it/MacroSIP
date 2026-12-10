@@ -48,7 +48,8 @@ Fork #5, PR #10 · Upstream: no (fork only)
 ### Headset buttons never trigger the Input Monitoring prompt by surprise
 Fork #27 · Upstream: no (fork only; the cause was explained in HSMM/MacroSIP#22)
 
-- A headset that macOS counts as keyboard-like (Keyboard, Keypad or Consumer Control collection) is opened only once
+- A headset that macOS counts as keyboard-like (Keyboard or Keypad collection, or Consumer Control without a Telephony
+  collection) is opened only once
   Input Monitoring is granted; until then Settings › Audio shows "Allow…" (or "Open System Settings…" after a denial),
   the only place that triggers the system prompt. Devices with only telephony collections open as before.
 - Docs: README, SCREENS.md 8.3, DEVELOPMENT.md (headset buttons).
