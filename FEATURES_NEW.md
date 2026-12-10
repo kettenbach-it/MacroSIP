@@ -7,7 +7,7 @@ Add an entry with every feature or fix merged into `main`.
 ## Features
 
 ### Accounts list: a pencil to edit each account
-Fork #33 · Upstream: no (fork only)
+Fork #33, PR #34 · Upstream: no (fork only)
 
 - Settings › Accounts shows a pencil at the end of every row that opens the account editor; double-click still works.
 - Quantum-safe accounts carry the orbit glyph after their name (accent when connected with ML-KEM, grey when
