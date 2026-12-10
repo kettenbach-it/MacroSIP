@@ -1,3 +1,6 @@
+// Copyright © 2026 Volker Kettenbach (ktnbch). Part of the fork kettenbach-it/MacroSIP of HSMM/MacroSIP.
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 internal import CPJSUA
 import Foundation
 

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# Copyright © 2026 Volker Kettenbach (ktnbch). Part of the fork kettenbach-it/MacroSIP of HSMM/MacroSIP.
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Re-sign a local build with an Apple Development identity instead of ad hoc, for testing on our own Macs.
 # Why: an ad hoc signature changes with every build, so macOS asks for keychain access to every account again.
 # With a stable identity the designated requirement (bundle id + certificate) stays the same across builds, so

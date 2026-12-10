@@ -1,3 +1,6 @@
+// Copyright © 2026 Volker Kettenbach (ktnbch). Part of the fork kettenbach-it/MacroSIP of HSMM/MacroSIP.
+// SPDX-License-Identifier: GPL-2.0-or-later
+
 import Foundation
 
 /// How an account's SIP connection is protected: the transport and, for TLS, what the handshake

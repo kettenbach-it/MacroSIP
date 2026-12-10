@@ -1,4 +1,6 @@
 #!/bin/bash
+# Copyright © 2026 Volker Kettenbach (ktnbch). Part of the fork kettenbach-it/MacroSIP of HSMM/MacroSIP.
+# SPDX-License-Identifier: GPL-2.0-or-later
 # Fork only: checks that a branch meant for a pull request to HSMM/MacroSIP carries nothing that stays
 # in this fork. Run it before every upstream PR.
 #

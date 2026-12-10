@@ -54,6 +54,13 @@ Fork #2, PR #6 · Upstream: HSMM/MacroSIP#18
 
 ## Development and tests
 
+### Copyright headers in the fork's own files
+Upstream: no (fork only)
+
+- Every fork-only source file starts with `Copyright © 2026 Volker Kettenbach (ktnbch)` and
+  `SPDX-License-Identifier: GPL-2.0-or-later`, so the fork's own code stays identifiable (and licensable by its author)
+  next to HSMM's.
+
 ### scripts/upstream-check.sh
 PR #21 · Upstream: no (fork only)
 
