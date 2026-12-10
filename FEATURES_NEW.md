@@ -7,7 +7,7 @@ Add an entry with every feature or fix merged into `main`.
 ## Features
 
 ### Shortcuts, Spotlight and Siri (App Intents)
-Fork #26 · Upstream: no (fork only)
+Fork #26, PR #35 · Upstream: no (fork only)
 
 - Actions in the Shortcuts app: **Call Contact** (favourites first), **Call Number**, **Call Back Last Caller**,
   **Set Do Not Disturb**, **Show Compact Window**; Spotlight and Siri phrases such as "Call Jasmin with MacroSIP",
