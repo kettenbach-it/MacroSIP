@@ -7,7 +7,7 @@ Add an entry with every feature or fix merged into `main`.
 ## Features
 
 ### Quantum-safe calls shown prominently; hold music from the PBX
-Fork #29, #30 · Upstream: no (fork only)
+Fork #29, #30, PR #31 · Upstream: no (fork only)
 
 - A call is **quantum-safe** when SRTP is active and its account's TLS connection uses an ML-KEM key exchange (the
   SRTP keys travel inside it). The call screen says **Quantum-safe call with** above the avatar, electrons orbit the
