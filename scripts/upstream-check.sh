@@ -16,9 +16,10 @@
 set -u
 
 FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
-'|scripts/(sign-dev|upstream-check|make-appintents)\.sh'\
+'|scripts/(sign-dev|upstream-check|make-appintents|make-licenses)\.sh'\
 '|Sources/MacroSIPApp/Intents/.*'\
-'|Sources/MacroSIPApp/Model/DemoState\+AppIntents\.swift'\
+'|Sources/MacroSIPApp/Model/DemoState\+(AppIntents|Licenses)\.swift'\
+'|Sources/MacroSIPApp/Platform/ThirdPartyLicenses\.swift'\
 '|scripts/pjsip-patches/000[23]-'\
 '|Sources/CPJSUA/forward\.c'\
 '|Sources/MacroSIPCore/Engine/(ConnectionSecurity|Engine\+Security|Engine\+Forward)\.swift'\
@@ -45,7 +46,7 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 FORK_ONLY_WORDS='quantum|mlkem|ml-kem|pqc|post-quantum|kettenbach|ktnbch|vicosmo|fork #|fork only|sign-dev'\
 '|FEATURES_NEW|upstream-check|cpjsua_call_redirect|forwardPrompt|forwardedNote|ForwardMenu|forwardSections'\
 '|SecurityGlyph|ConnectionSecurity|postQuantum|HeadsetController|HeadsetHID'\
-'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|compactTab|CompactTab|ServiceNumber|CallService|callNumber|NSServices|QuickKeyStripTracker|SPDX-License-Identifier|AccountEditButton|AccountQuantumBadge|accountsFooterEditButton'
+'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|compactWindow|CompactWindow|compactTab|CompactTab|ServiceNumber|CallService|callNumber|NSServices|QuickKeyStripTracker|SPDX-License-Identifier|AccountEditButton|ThirdPartyLicenses|make-licenses|AccountQuantumBadge|accountsFooterEditButton'
 
 cd "$(dirname "$0")/.." || exit 2
 branch=${1:-$(git rev-parse --abbrev-ref HEAD)}

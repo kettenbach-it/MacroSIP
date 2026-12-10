@@ -24,6 +24,7 @@ enum AboutPanel {
         credits.append(NSAttributedString(
             string: AppInfo.repositoryURL.absoluteString,
             attributes: [.font: NSFont.systemFont(ofSize: 11), .link: AppInfo.repositoryURL]))
+        ThirdPartyLicenses.appendLink(to: credits)      // fork #36
         let center = NSMutableParagraphStyle()
         center.alignment = .center
         credits.addAttribute(.paragraphStyle, value: center, range: NSRange(location: 0, length: credits.length))

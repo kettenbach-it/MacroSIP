@@ -69,6 +69,9 @@ struct AppCommands: Commands {
             Button(L.compactMenu) { model.toggleCompactWindow() }      // fork #8
                 .keyboardShortcut("k", modifiers: [.command, .option])
         }
+        CommandGroup(after: .help) {      // fork #36
+            Button(L.thirdPartyLicensesMenu) { ThirdPartyLicenses.show() }
+        }
         CommandGroup(after: .windowArrangement) {
             Button(L.menuShowApp(model.appName)) { model.showMainWindow() }
                 .keyboardShortcut("0", modifiers: .command)

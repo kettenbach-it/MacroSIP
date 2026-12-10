@@ -1008,6 +1008,9 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: third-party licenses (fork #36)
+    static var thirdPartyLicenses: String { loc("about.thirdParty", "Third-party licenses") }
+    static var thirdPartyLicensesMenu: String { loc("menu.thirdParty", "Third-Party Licenses") }
     // MARK: account list edit button (fork)
     static var accountsFooterEditButton: String { loc("accounts.list.footer.edit", "Click the pencil (or double-click an account) to edit it. Drag to reorder; the order is used in the account picker and the status bar.") }
     static var accountQuantumConfiguredHelp: String { loc("accounts.quantum.configured.help", "Post-quantum only: connects only with an ML-KEM key exchange (not connected now).") }
