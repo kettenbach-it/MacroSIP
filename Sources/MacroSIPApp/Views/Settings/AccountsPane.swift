@@ -16,7 +16,7 @@ struct AccountsPane: View {
     var body: some View {
         @Bindable var model = model
         PaneContainer(minHeight: 400) {
-            FormGroup(footer: L.accountsFooter) {
+            FormGroup(footer: L.accountsFooterEditButton) {      // fork: mentions the pencil
                 VStack(spacing: 0) {
                     if AccountList.needsSearch(model.accounts.count) {
                         HStack(spacing: 6) {
@@ -130,6 +130,7 @@ struct AccountsPane: View {
             Text(L.accountsColAddress).frame(maxWidth: .infinity, alignment: .leading)
             Text(L.accountsColTransport).frame(width: 72, alignment: .leading)
             Text(L.accountsColStatus).frame(width: 106, alignment: .leading)
+            Color.clear.frame(width: AccountEditButton.width)      // fork: the edit button column
         }
         .font(.system(size: 11, weight: .semibold))
         .foregroundStyle(Theme.label2)
@@ -147,6 +148,7 @@ struct AccountTableRow: View {
             StatusDot(kind: model.dot(for: account), size: 8).frame(width: 16)
             HStack(spacing: 6) {
                 Text(account.displayName).lineLimit(1).foregroundStyle(account.enabled ? .primary : .secondary)
+                AccountQuantumBadge(account: account, selected: selected)      // fork #29: quantum-safe accounts
                 if account.isDefaultOutgoing {
                     Text(L.accountsBadgeDefault)
                         .font(.system(size: 10, weight: .semibold))
@@ -160,6 +162,7 @@ struct AccountTableRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(account.transport.rawValue.uppercased()).foregroundStyle(.secondary).frame(width: 72, alignment: .leading)
             statusText.lineLimit(1).minimumScaleFactor(0.8).frame(width: 106, alignment: .leading)
+            AccountEditButton(account: account, selected: selected)      // fork: edit without double-click
         }
         .font(.system(size: 12.5))
         .padding(.horizontal, 12)
