@@ -129,7 +129,7 @@ public struct AudioSettings: Codable, Equatable, Sendable {
         callSpeakerVolume: Float = 1,
         callMicrophoneVolume: Float = 1,
         followNewDevices: Bool = true,
-        holdMusic: HoldMusic = .builtIn,
+        holdMusic: HoldMusic = .off,      // fork #30: new installations use the PBX's music (shown as "From the PBX")
         soundEvents: SoundEventSettings = SoundEventSettings(),
         headsetButtons: Bool = true
     ) {

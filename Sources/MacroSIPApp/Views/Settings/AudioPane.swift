@@ -90,7 +90,7 @@ struct AudioPane: View {
                     }
                 }
             }
-            FormGroup(header: L.audioHoldMusicHeader, footer: model.holdMusicError.map(L.audioHoldMusicError) ?? L.audioHoldMusicFooter) {
+            FormGroup(header: L.audioHoldMusicHeader, footer: model.holdMusicError.map(L.audioHoldMusicError) ?? (model.settings.audio.holdMusic == .off ? L.audioHoldMusicPBXFooter : L.audioHoldMusicFooter)) {      // fork #30
                 FormRow(label: L.audioHoldMusicSource) {
                     Picker("", selection: holdMusicSelection) {
                         Text(L.audioHoldMusicBuiltIn).tag("builtIn")
@@ -99,7 +99,7 @@ struct AudioPane: View {
                         }
                         Text(L.ringtoneCustom).tag("choose")
                         Divider()
-                        Text(L.audioHoldMusicOff).tag("off")
+                        Text(L.audioHoldMusicPBX).tag("off")      // fork #30: "Off" means the PBX's music
                     }
                     .labelsHidden().frame(width: 190)
                 }

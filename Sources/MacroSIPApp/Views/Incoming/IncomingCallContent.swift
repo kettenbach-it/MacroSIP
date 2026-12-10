@@ -26,6 +26,7 @@ struct IncomingCallContent: View {
                         .accessibilityLabel(L.audioRingtoneHeader)
                         Text(L.incomingEyebrow(model.accountName(call.accountID)))
                             .lineLimit(1)
+                        if model.accountIsPostQuantum(call.accountID) { OrbitGlyphView(size: 10).help(L.incomingQuantumSafeHelp) }   // fork #29
                     }
                     .font(.system(size: 11))
                     .foregroundStyle(Theme.label2)

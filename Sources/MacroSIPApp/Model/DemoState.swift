@@ -1309,6 +1309,7 @@ enum DemoState {
         check("a headset that is already configured is not announced", hf2.update(previous: base, current: base + [pods], eligible: all, configuredInput: "Pods", configuredOutput: "Pods", enabled: true) == .none)
 
         await quickKeysSelftest(model, mock: mock, check: { name, ok, detail in check(name, ok, detail) })
+        await quantumSafeSelftest(model, check: { name, ok, detail in check(name, ok, detail) })      // fork #29, #30
 
         // settings
         model.updateSettings { $0.codecOrder.swapAt(0, 1) }
@@ -1560,7 +1561,7 @@ enum DemoState {
         check("ringtone: back to Classic", await mock.ringtone == .builtIn(.classic))
 
         // hold music
-        check("hold music: built-in reaches the engine at start", await mock.holdMusic == .builtIn)
+        check("hold music: the default (From the PBX, off) reaches the engine at start", await mock.holdMusic == .off)      // fork #30: was built-in
         model.updateSettings { $0.audio.holdMusic = .off }
         await until(2) { await mock.holdMusic == .off }
         var hold = await mock.holdMusic

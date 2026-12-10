@@ -45,6 +45,12 @@ public struct ConnectionSecurity: Sendable, Equatable {
 
     /// Groups whose key exchange includes ML-KEM (FIPS 203): the hybrids of RFC 10024
     /// (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024) and pure MLKEM512/768/1024.
+    /// A call is quantum-safe (#29) when its account's connection is post-quantum TLS and the call uses SRTP:
+    /// the SDES keys travel inside that TLS connection. Per hop (to the PBX), not end to end.
+    public static func isQuantumSafeCall(security: ConnectionSecurity?, srtp: Bool) -> Bool {
+        srtp && security?.level == .postQuantum
+    }
+
     public static func isPostQuantum(group: String?) -> Bool {
         guard let group else { return false }
         return group.range(of: "MLKEM", options: .caseInsensitive) != nil

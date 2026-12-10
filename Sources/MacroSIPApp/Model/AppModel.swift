@@ -85,6 +85,7 @@ final class AppModel {
     var settings: AppSettings
     var devices: [AudioDevice] = []
     var calls: [CallInfo] = []
+    var quantumSafeCalls: Set<CallID> = []      // fork #29: calls that were quantum-safe while live (AppModel+PostQuantumCalls)
     var networkOnline = true                                 // the Mac has a usable network path
     var reconnectingSince: [CallID: Date] = [:]              // calls whose media stopped, for "Reconnecting… N s"
     var quality: [CallID: CallQuality] = [:]                 // latest sample of every connected call

@@ -28,15 +28,16 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 '|Sources/MacroSIPApp/Model/(AppModel\+QuickKeySlots|AppModel\+MenuBarClick|DemoState\+QuickKeySlots)\.swift'\
 '|Sources/MacroSIPApp/Views/QuickKeys/(QuickKeySlotsPicker|QuickKeyStripTracker)\.swift'\
 '|Sources/MacroSIPApp/Views/Settings/(MenuBarClickRow|HeadsetPermissionRow)\.swift'\
-'|Sources/MacroSIPApp/Model/AppModel\+HeadsetPermission\.swift'\
+'|Sources/MacroSIPApp/Model/(AppModel\+HeadsetPermission|AppModel\+PostQuantumCalls|DemoState\+QuantumSafe)\.swift'\
+'|Sources/MacroSIPApp/Views/Call/PostQuantumChip\.swift'\
 '|docs/superpowers/.*'\
-'|Tests/MacroSIPCoreTests/(ConnectionSecurityTests|PostQuantumOnlyTests|HeadsetControllerTests|QuickKeySlotsTests|MenuBarClickTests)\.swift'\
+'|Tests/MacroSIPCoreTests/(ConnectionSecurityTests|PostQuantumOnlyTests|HeadsetControllerTests|QuickKeySlotsTests|MenuBarClickTests|PostQuantumCallTests)\.swift'\
 ')$'
 
 FORK_ONLY_WORDS='quantum|mlkem|ml-kem|pqc|post-quantum|kettenbach|ktnbch|vicosmo|fork #|fork only|sign-dev'\
 '|FEATURES_NEW|upstream-check|cpjsua_call_redirect|forwardPrompt|forwardedNote|ForwardMenu|forwardSections'\
 '|SecurityGlyph|ConnectionSecurity|postQuantum|HeadsetController|HeadsetHID'\
-'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|QuickKeyStripTracker|SPDX-License-Identifier'
+'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|quantumSafe|QuantumSafe|OrbitGlyphView|holdMusicPBX|QuickKeyStripTracker|SPDX-License-Identifier'
 
 cd "$(dirname "$0")/.." || exit 2
 branch=${1:-$(git rev-parse --abbrev-ref HEAD)}

@@ -804,3 +804,13 @@
 "headset.permission.help" = "%@ needs Input Monitoring for its call buttons. MacroSIP reads only the telephony buttons.";
 "headset.permission.allow" = "Allow…";
 "headset.permission.openSettings" = "Open System Settings…";
+
+/* quantum-safe calls (fork #29), hold music from the PBX (fork #30) */
+"call.quantumSafe" = "Quantum-safe";
+"call.quantumSafe.help" = "Post-quantum protected to the PBX: %@ · SRTP. The SRTP keys travel inside this connection, so a recording of the call cannot be decrypted later with a quantum computer. The protection ends at the PBX.";
+"incoming.quantumSafe.help" = "This account is connected with post-quantum key exchange.";
+"calllog.quantumSafe.help" = "This call was quantum-safe (post-quantum TLS and SRTP).";
+"settings.audio.holdMusic.pbx" = "From the PBX";
+"settings.audio.holdMusic.pbx.footer" = "The PBX plays its own music on hold, if it has one; otherwise the caller hears silence.";
+"call.quantumSafe.with" = "Quantum-safe call with";
+"call.quantumSafe.notE2E" = "To the PBX · not end-to-end";

@@ -1008,6 +1008,15 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: quantum-safe calls (fork #29) and hold music from the PBX (fork #30)
+    static var callQuantumSafe: String { loc("call.quantumSafe", "Quantum-safe") }
+    static func callQuantumSafeHelp(_ summary: String) -> String { loc("call.quantumSafe.help", "Post-quantum protected to the PBX: \(summary) · SRTP. The SRTP keys travel inside this connection, so a recording of the call cannot be decrypted later with a quantum computer. The protection ends at the PBX.") }
+    static var callQuantumSafeWith: String { loc("call.quantumSafe.with", "Quantum-safe call with") }
+    static var callQuantumSafeNotE2E: String { loc("call.quantumSafe.notE2E", "To the PBX · not end-to-end") }
+    static var incomingQuantumSafeHelp: String { loc("incoming.quantumSafe.help", "This account is connected with post-quantum key exchange.") }
+    static var logQuantumSafeHelp: String { loc("calllog.quantumSafe.help", "This call was quantum-safe (post-quantum TLS and SRTP).") }
+    static var audioHoldMusicPBX: String { loc("settings.audio.holdMusic.pbx", "From the PBX") }
+    static var audioHoldMusicPBXFooter: String { loc("settings.audio.holdMusic.pbx.footer", "The PBX plays its own music on hold, if it has one; otherwise the caller hears silence.") }
     // MARK: headset Input Monitoring (fork #27, SCREENS.md 8.3)
     static var headsetPermissionTitle: String { loc("headset.permission.title", "Input Monitoring") }
     static func headsetPermissionHelp(_ name: String) -> String { loc("headset.permission.help", "\(name) needs Input Monitoring for its call buttons. MacroSIP reads only the telephony buttons.") }

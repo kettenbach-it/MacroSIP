@@ -19,6 +19,8 @@ public struct CallLogEntry: Codable, Identifiable, Equatable, Sendable {
     public var note: String?
     /// The saved recording of this call (M4A), when there is one. Absent in older files.
     public var recordingURL: URL?
+    /// Fork #29: true when the call was quantum-safe (post-quantum TLS + SRTP) while live. Absent in older files.
+    public var postQuantum: Bool?
 
     public init(
         id: UUID = UUID(),
