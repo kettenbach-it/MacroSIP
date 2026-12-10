@@ -787,3 +787,14 @@
 "forward.now" = "Переадресовать";
 "forward.explanation" = "Звонок уйдёт на %@, здесь на него не ответят.";
 "forward.section.recent" = "Недавние";
+
+/* quick key slots (fork #3) */
+"quickkeys.slots.label" = "Количество клавиш";
+"quickkeys.count.of" = "%1$lld из %2$lld клавиш";
+"quickkeys.shortcuts.note2" = "⌘1–⌘9 нажимают клавиши 1–9, когда MacroSIP на переднем плане, даже если панель скрыта; порядок как в списке. Остальные клавиши нажимаются только мышью.";
+
+/* menu bar click (fork #23) */
+"settings.general.menuBarClick" = "Щелчок по значку в строке меню";
+"settings.general.menuBarClick.menu" = "Показывает меню";
+"settings.general.menuBarClick.window" = "Открывает окно";
+"settings.general.menuBarClick.help" = "Правый щелчок всегда показывает меню.";

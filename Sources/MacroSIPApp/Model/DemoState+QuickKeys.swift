@@ -258,7 +258,7 @@ extension DemoState {
             model.setQuickKeyPanel(.bottom)
             await wait(0.8)
             size = contentSize()
-            check("quick keys: the bottom panel adds height and no width", size.width == 340 && size.height == base.height + QuickKeysPanel.dockHeight, "\(size) \(base)")
+            check("quick keys: the bottom panel adds height and no width", size.width == 340 && size.height == base.height + model.quickKeyDockHeight, "\(size) \(base)")   // fork #3: was dockHeight
             model.setQuickKeyPanel(.off)
             await wait(0.8)
             size = contentSize()
@@ -273,6 +273,7 @@ extension DemoState {
         check("quick keys: toggle shows it where it was", model.quickKeyPanel == .bottom, "")
         model.updateSettings { $0.quickKeys = QuickKeysSettings() }
         await wait(0.2)
+        await quickKeySlotsSelftest(model, check: check)      // fork #3
     }
 }
 #endif

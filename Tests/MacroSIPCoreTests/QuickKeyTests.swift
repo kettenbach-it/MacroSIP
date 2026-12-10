@@ -39,13 +39,13 @@ struct QuickKeyTests {
         let overflow = s.add(QuickKey(name: "K12", number: "12"))
         #expect(!overflow)
         #expect(s.keys.count == 12)
-        let many = (0..<20).map { QuickKey(name: "K\($0)", number: "\($0)") }
-        #expect(QuickKeysSettings(keys: many).keys.count == 12)
+        let many = (0..<40).map { QuickKey(name: "K\($0)", number: "\($0)") }      // fork #3: the hard cap is maxKeys (36)
+        #expect(QuickKeysSettings(keys: many).keys.count == QuickKeysSettings.maxKeys)
         let json = try JSONEncoder().encode(QuickKeysSettings(keys: many))
         var obj = try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
         obj["keys"] = many.map { ["name": $0.name, "number": $0.number] }
         let decoded = try JSONDecoder().decode(QuickKeysSettings.self, from: JSONSerialization.data(withJSONObject: obj))
-        #expect(decoded.keys.count == 12)
+        #expect(decoded.keys.count == QuickKeysSettings.maxKeys)
     }
 
     @Test func moveRemoveNormalize() {

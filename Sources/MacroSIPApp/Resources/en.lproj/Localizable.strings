@@ -787,3 +787,14 @@
 "forward.now" = "Forward";
 "forward.explanation" = "The call goes to %@ without being answered here.";
 "forward.section.recent" = "Recent";
+
+/* quick key slots (fork #3) */
+"quickkeys.slots.label" = "Number of keys";
+"quickkeys.count.of" = "%1$lld of %2$lld keys";
+"quickkeys.shortcuts.note2" = "⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. The other keys are click-only.";
+
+/* menu bar click (fork #23) */
+"settings.general.menuBarClick" = "Clicking the menu bar icon";
+"settings.general.menuBarClick.menu" = "Shows the menu";
+"settings.general.menuBarClick.window" = "Opens the window";
+"settings.general.menuBarClick.help" = "Right-click always shows the menu.";

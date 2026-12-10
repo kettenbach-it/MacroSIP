@@ -232,6 +232,8 @@ enum DemoState {
             try? await Task.sleep(for: .seconds(0.3))
             model.tab = .callLog
             model.openSettings(tab: .calls)
+        case "quick-keys-36", "quick-keys-36-bottom":      // fork #3: 30 keys in 36 slots
+            await quickKeys36Demo(model, bottom: state == "quick-keys-36-bottom")
         case "quick-keys", "quick-keys-bottom":     // the panel (right / bottom) with eight keys, one ringing; Settings › Quick keys opens too
             await quickKeysDemo(model, bottom: state == "quick-keys-bottom")
         case let s where isMessagesState(s):

@@ -148,6 +148,7 @@ final class StatusItemController: NSObject, NSMenuDelegate, NSTextFieldDelegate 
     @objc private func clicked(_ sender: NSStatusBarButton) {
         let event = NSApp.currentEvent
         let isRight = event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true
+        if !isRight, model.handleMenuBarLeftClick() { return }      // fork #23
         if !isRight, model.liveCalls.contains(where: { $0.isEstablished }) {
             model.showMainWindow()      // SCREENS.md 7.1: clicking the icon during a call brings the window forward
             return

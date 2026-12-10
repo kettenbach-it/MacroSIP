@@ -19,7 +19,7 @@ struct QuickKeysPanel: View {
             case .dock: dockGrid
             }
         }
-        .frame(width: placement == .side ? Self.sideWidth : nil, height: placement == .side ? nil : Self.dockHeight)
+        .frame(width: placement == .side ? Self.sideWidth : nil, height: placement == .side ? nil : model.quickKeyDockHeight)   // fork #3
         .frame(maxWidth: placement == .side ? nil : .infinity, maxHeight: placement == .side ? .infinity : nil, alignment: .top)
         .background(Theme.content)
         .overlay(alignment: placement == .side ? .leading : .top) {
@@ -28,6 +28,7 @@ struct QuickKeysPanel: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(L.quickKeysTitle)
+        .modifier(QuickKeyStripTracker(active: placement == .dock))      // fork #3
     }
 
     private var header: some View {
@@ -54,7 +55,7 @@ struct QuickKeysPanel: View {
                 ForEach(Array(keys.enumerated()), id: \.element.id) { index, key in
                     QuickKeyButton(key: key, index: index, compact: false)
                 }
-                ForEach(0..<max(0, QuickKeysSettings.maxKeys - keys.count), id: \.self) { _ in
+                ForEach(0..<max(0, model.quickKeySlots - keys.count), id: \.self) { _ in      // fork #3: was maxKeys
                     EmptyQuickKeySlot(title: L.quickKeysAdd, compact: false)
                 }
             }
@@ -71,7 +72,7 @@ struct QuickKeysPanel: View {
                 ForEach(Array(keys.enumerated()), id: \.element.id) { index, key in
                     QuickKeyButton(key: key, index: index, compact: true)
                 }
-                if keys.count < QuickKeysSettings.maxKeys {
+                ForEach(0..<max(0, model.quickKeySlots - keys.count), id: \.self) { _ in      // fork #3: one slot per free key
                     EmptyQuickKeySlot(title: L.quickKeysAddShort, compact: true)
                 }
             }
