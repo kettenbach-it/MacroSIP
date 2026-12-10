@@ -39,6 +39,11 @@ struct GeneralPane: View {
                 }
                 FormDivider()
                 MenuBarClickRow()      // fork #23
+                FormDivider()
+                FormRow(label: L.compactMenu, help: L.compactSettingHelp) {      // fork #8
+                    Toggle("", isOn: Binding(get: { model.compactWindow }, set: { model.setCompactWindow($0) }))
+                        .labelsHidden().toggleStyle(.switch)
+                }
             }
             DoNotDisturbGroup()
             FormGroup(header: L.messagesSwitchHeader, footer: L.messagesSwitchFooter) {

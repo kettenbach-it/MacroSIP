@@ -76,6 +76,7 @@ public struct HotkeyCombo: Codable, Hashable, Sendable {
             HotkeyCombo(keyCode: 126, modifiers: .command),                  // ⌘↑ volume up
             HotkeyCombo(keyCode: 125, modifiers: .command),                  // ⌘↓ volume down
             HotkeyCombo(keyCode: 2, modifiers: [.command, .option]),         // ⌥⌘D Do Not Disturb
+            HotkeyCombo(keyCode: 40, modifiers: [.command, .option]),        // ⌥⌘K Compact Window (fork #8)
             HotkeyCombo(keyCode: 29, modifiers: .command),                   // ⌘0 show the app
             HotkeyCombo(keyCode: 47, modifiers: .command),                   // ⌘. decline in the incoming window
             HotkeyCombo(keyCode: 36, modifiers: .command),                   // ⌘↩ answer in the incoming window

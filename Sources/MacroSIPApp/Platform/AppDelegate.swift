@@ -15,6 +15,7 @@ func observeContinuously(_ apply: @escaping @MainActor () -> Void) {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     private var statusItem: StatusItemController?
     private let model = AppModel.shared
+    private var callService: CallService?      // fork #8: Services › Call with MacroSIP
     private var lastURL: (URL, Date)?
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -31,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         CallNotifications.shared.setup()
         statusItem = StatusItemController(model: model)
         model.startQuickKeys()
+        callService = CallService.install(model: model)      // fork #8
 
         observeContinuously { [model] in
             let n = model.missedUnseen + model.messagesUnread       // unseen missed calls plus unread messages

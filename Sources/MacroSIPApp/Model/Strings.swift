@@ -1008,6 +1008,15 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: compact window and the call service (fork #8)
+    static var compactMenu: String { loc("compact.menu", "Compact Window") }
+    static var compactSettingHelp: String { loc("compact.setting.help", "A narrow window with the number field, quick keys and favourites. ⌥⌘K switches.") }
+    static var compactFavorites: String { loc("compact.favorites", "Favorites") }
+    static var compactEmpty: String { loc("compact.empty", "Add quick keys in Settings › Quick keys, or mark contacts as favourites.") }
+    static func compactCallHelp(_ name: String) -> String { loc("compact.call.help", "Call \(name)") }
+    static var compactShow: String { loc("compact.show", "Compact window") }
+    static var compactHide: String { loc("compact.hide", "Full window") }
+    static var serviceNoNumber: String { loc("service.noNumber", "The selected text contains no phone number.") }
     // MARK: quantum-safe calls (fork #29) and hold music from the PBX (fork #30)
     static var callQuantumSafe: String { loc("call.quantumSafe", "Quantum-safe") }
     static func callQuantumSafeHelp(_ summary: String) -> String { loc("call.quantumSafe.help", "Post-quantum protected to the PBX: \(summary) · SRTP. The SRTP keys travel inside this connection, so a recording of the call cannot be decrypted later with a quantum computer. The protection ends at the PBX.") }

@@ -128,6 +128,16 @@ cat > "$APP/Contents/Info.plist" <<PLIST
       <array><string>sip</string><string>sips</string><string>tel</string></array>
     </dict>
   </array>
+  <key>NSServices</key>
+  <array>
+    <dict>
+      <key>NSMenuItem</key><dict><key>default</key><string>Call with $NAME</string></dict>
+      <key>NSMessage</key><string>callNumber</string>
+      <key>NSPortName</key><string>$NAME</string>
+      <key>NSSendTypes</key><array><string>NSStringPboardType</string><string>public.utf8-plain-text</string></array>
+      <key>NSRequiredContext</key><dict/>
+    </dict>
+  </array>
   <key>CFBundleLocalizations</key>
   <array><string>en</string><string>ru</string></array>
   <key>SUFeedURL</key><string>$FEED_URL</string>

@@ -6,6 +6,17 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Compact window and "Call with MacroSIP"
+Fork #8 · Upstream: no (fork only)
+
+- **Compact window** (View › Compact Window, ⌥⌘K, status bar button, Settings › General): a 280 pt strip with the
+  number field, the call bar, quick keys in two columns with BLF lamps and the favourite contacts with presence;
+  no dial pad, no tabs. Height adjustable, preset to the screen height (at most 760 pt).
+- **Service "Call with MacroSIP"**: select a number in any app (browser, Mail, PDF), right-click › Services; a
+  keyboard shortcut can be assigned in System Settings. The number is cleaned up ("+49 (0) 611 / 94 58-649" ->
+  +496119458649).
+- Docs: SCREENS.md 10a.
+
 ### Quantum-safe calls shown prominently; hold music from the PBX
 Fork #29, #30, PR #31 · Upstream: no (fork only)
 
