@@ -117,7 +117,7 @@ public enum QuickKeyPanel: String, Codable, CaseIterable, Sendable {
 }
 
 public struct QuickKeysSettings: Codable, Equatable, Sendable {
-    public static let maxKeys = 12
+    public static let maxKeys = 36      // fork #3 (was 12); the chosen size is `slots`
     public static let defaultPickupCode = "*8"
     /// Keys 1...9 have a shortcut, ⌘1...⌘9.
     public static let shortcutCount = 9
@@ -125,11 +125,13 @@ public struct QuickKeysSettings: Codable, Equatable, Sendable {
     public var show: QuickKeyPanel
     public var pickupCode: String
     public var keys: [QuickKey]
+    public var slots: Int = 12      // fork #3, QuickKeySlots.swift
 
     public init(show: QuickKeyPanel = .off, pickupCode: String = QuickKeysSettings.defaultPickupCode, keys: [QuickKey] = []) {
         self.show = show
         self.pickupCode = pickupCode
         self.keys = Array(keys.prefix(Self.maxKeys))
+        slots = Self.clampedSlots(nil, keyCount: self.keys.count)      // fork #3
     }
 
     /// Older settings.json files have no quick keys; they decode as the defaults.
@@ -140,9 +142,10 @@ public struct QuickKeysSettings: Codable, Equatable, Sendable {
         // Element by element: one broken entry is skipped, the others stay.
         let decoded = ((try? c.decodeIfPresent([Lossy<QuickKey>].self, forKey: .keys)) ?? nil)?.compactMap(\.value) ?? []
         keys = Array(decoded.prefix(Self.maxKeys))
+        slots = Self.clampedSlots((try? c.decodeIfPresent(Int.self, forKey: .slots)) ?? nil, keyCount: keys.count)   // fork #3
     }
 
-    /// Shortcut digit (1...9) of the key at `index` in the list, nil for keys 10...12.
+    /// Shortcut digit (1...9) of the key at `index` in the list, nil for the keys after the ninth.
     public static func shortcutDigit(at index: Int) -> Int? {
         (0..<shortcutCount).contains(index) ? index + 1 : nil
     }
@@ -194,7 +197,7 @@ public struct QuickKeysSettings: Codable, Equatable, Sendable {
     /// Adds a key at the end. false when the list is full.
     @discardableResult
     public mutating func add(_ key: QuickKey) -> Bool {
-        guard keys.count < Self.maxKeys else { return false }
+        guard keys.count < slots else { return false }      // fork #3: was maxKeys
         keys.append(key)
         return true
     }
