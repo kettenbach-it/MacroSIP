@@ -798,3 +798,9 @@
 "settings.general.menuBarClick.menu" = "Показывает меню";
 "settings.general.menuBarClick.window" = "Открывает окно";
 "settings.general.menuBarClick.help" = "Правый щелчок всегда показывает меню.";
+
+/* headset Input Monitoring (fork #27) */
+"headset.permission.title" = "Мониторинг ввода";
+"headset.permission.help" = "Для кнопок вызова %@ нужен мониторинг ввода. MacroSIP читает только телефонные кнопки.";
+"headset.permission.allow" = "Разрешить…";
+"headset.permission.openSettings" = "Открыть Системные настройки…";

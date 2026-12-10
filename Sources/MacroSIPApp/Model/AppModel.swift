@@ -136,6 +136,7 @@ final class AppModel {
     var loginItemNeedsApproval = false      // SMAppService.mainApp.status == .requiresApproval
     var loginItemError: String?             // why macOS refused to (un)register the login item
     var headsetButtonsDevice: String?       // name of the connected headset with call-control buttons; nil = none (read-only for views)
+    var headsetPermissionWaiting: String?   // fork #27: headset left closed until Input Monitoring is granted
     var microSIPImport: MicroSIPImportSession?                        // the Import from MicroSIP sheet (Settings › Accounts)
     var accountsNeedingPassword: Set<AccountID> = []                  // imported accounts that still have no password
     var hotkeyFailures: [HotkeyAction: GlobalHotkeys.Failure] = [:]   // combinations the system refused

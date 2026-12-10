@@ -332,6 +332,10 @@ enum DemoState {
             model.updateSettings { $0.network.rtpPortStart = 20000; $0.network.dnsSRV = true; $0.network.nameserver = "10.0.0.53" }
             try? await Task.sleep(for: .seconds(1.2))
             model.openSettings(tab: .network)
+        case "settings-audio-headset-permission":     // fork #27: a headset waits for Input Monitoring
+            try? await Task.sleep(for: .seconds(1.5))
+            model.headsetPermissionWaiting = "Jabra Engage 75"
+            model.openSettings(tab: .audio)
         case "settings-codecs":     // the 26.2 codecs are listed below the four classic ones, off; Speex 16 kHz and GSM on to show both looks
             try? await Task.sleep(for: .seconds(1.5))
             model.updateSettings { $0.enabledCodecs.formUnion(["speex/16000/1", "GSM/8000/1"]) }

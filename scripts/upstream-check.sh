@@ -27,7 +27,8 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 '|Sources/MacroSIPCore/Model/(QuickKeySlots|MenuBarClick)\.swift'\
 '|Sources/MacroSIPApp/Model/(AppModel\+QuickKeySlots|AppModel\+MenuBarClick|DemoState\+QuickKeySlots)\.swift'\
 '|Sources/MacroSIPApp/Views/QuickKeys/(QuickKeySlotsPicker|QuickKeyStripTracker)\.swift'\
-'|Sources/MacroSIPApp/Views/Settings/MenuBarClickRow\.swift'\
+'|Sources/MacroSIPApp/Views/Settings/(MenuBarClickRow|HeadsetPermissionRow)\.swift'\
+'|Sources/MacroSIPApp/Model/AppModel\+HeadsetPermission\.swift'\
 '|docs/superpowers/.*'\
 '|Tests/MacroSIPCoreTests/(ConnectionSecurityTests|PostQuantumOnlyTests|HeadsetControllerTests|QuickKeySlotsTests|MenuBarClickTests)\.swift'\
 ')$'
@@ -35,7 +36,7 @@ FORK_ONLY_FILES='^(FEATURES_NEW\.md|CLAUDE\.md|NOTICE\.md|TRADEMARKS\.md'\
 FORK_ONLY_WORDS='quantum|mlkem|ml-kem|pqc|post-quantum|kettenbach|ktnbch|vicosmo|fork #|fork only|sign-dev'\
 '|FEATURES_NEW|upstream-check|cpjsua_call_redirect|forwardPrompt|forwardedNote|ForwardMenu|forwardSections'\
 '|SecurityGlyph|ConnectionSecurity|postQuantum|HeadsetController|HeadsetHID'\
-'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|QuickKeyStripTracker|SPDX-License-Identifier'
+'|quickKeySlots|slotChoices|clampedSlots|stripHeight|menuBarClick|MenuBarClick|handleMenuBarLeftClick|quickKeyScreenTick|headsetPermissionWaiting|HeadsetListenAccess|needsInputMonitoring|requestListenAccess|QuickKeyStripTracker|SPDX-License-Identifier'
 
 cd "$(dirname "$0")/.." || exit 2
 branch=${1:-$(git rev-parse --abbrev-ref HEAD)}

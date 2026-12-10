@@ -9,7 +9,8 @@ extension AppModel {
         guard headsetButtons == nil else { return }
         let controller = HeadsetButtons(
             handler: { [weak self] event in self?.handleHeadsetEvent(event) },
-            deviceChanged: { [weak self] name in self?.headsetButtonsDevice = name })
+            deviceChanged: { [weak self] name in self?.headsetButtonsDevice = name },
+            permissionChanged: { [weak self] name in self?.headsetPermissionWaiting = name })      // fork #27
         headsetButtons = controller
         syncHeadsetIndicators()
         if headsetButtonsEnabled, !launch.isDemo { controller.start() }
@@ -19,6 +20,7 @@ extension AppModel {
         headsetButtons?.stop()
         headsetButtons = nil
         headsetButtonsDevice = nil
+        headsetPermissionWaiting = nil      // fork #27
     }
 
     /// Settings › Audio "Headset buttons": off stops the controller (LEDs off, devices released), on starts it.
@@ -31,6 +33,7 @@ extension AppModel {
         } else {
             headsetButtons?.stop()
             headsetButtonsDevice = nil
+            headsetPermissionWaiting = nil      // fork #27
         }
     }
 

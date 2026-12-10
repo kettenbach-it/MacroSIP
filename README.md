@@ -130,7 +130,7 @@ Messages: the conversation list, and a conversation open:
 - Input, output and ringtone devices chosen separately; the app switches to a headset when it is connected and back when it is removed.
 - Echo cancellation (with Apple's voice processing and noise suppression on the default devices, the built-in canceller for other devices).
 - Hold music for the caller: a built-in melody, your own file, or none.
-- USB headset buttons (answer, hang up, mute, redial) with indicator lights; sound events; an audio test with a microphone meter.
+- USB headset buttons (answer, hang up, mute, redial) with indicator lights; a headset that macOS counts as keyboard-like needs Input Monitoring, which MacroSIP asks for only when you click Allow in Settings › Audio (it reads only the telephony buttons); sound events; an audio test with a microphone meter.
 
 **Languages, themes, updates**
 

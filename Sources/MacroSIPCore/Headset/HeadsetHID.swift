@@ -33,6 +33,8 @@ public protocol HeadsetHID: AnyObject {
 
     // Properties of a device object and its elements.
     func registryEntryID(_ device: Device) -> UInt64
+    /// The device's usage pairs (`kIOHIDDeviceUsagePairsKey`): every top-level collection of the service.
+    func usagePairs(_ device: Device) -> [HeadsetUsagePair]
     func productName(_ device: Device) -> String?
     func elements(_ device: Device, page: UInt32) -> [Element]
     func kind(_ element: Element) -> HeadsetHIDElementKind
@@ -52,6 +54,25 @@ public protocol HeadsetHID: AnyObject {
     func cancel(_ device: Device)
     /// Writes an output element (LED); kIOReturnSuccess (0) or an IOKit error.
     func setValue(_ device: Device, _ element: Element, _ value: Int) -> Int32
+
+    // Input Monitoring (#27).
+    /// `IOHIDCheckAccess(kIOHIDRequestTypeListenEvent)`: never prompts.
+    func listenAccess() -> HeadsetListenAccess
+    /// `IOHIDRequestAccess(kIOHIDRequestTypeListenEvent)`: shows the system prompt when the user has not decided
+    /// yet; true when access is granted.
+    func requestListenAccess() -> Bool
+}
+
+/// Whether this process may open keyboard-like HID devices (System Settings › Privacy & Security › Input Monitoring).
+public enum HeadsetListenAccess: Sendable, Equatable {
+    case granted, denied, undetermined
+}
+
+/// One top-level collection of a HID device: usage page and usage.
+public struct HeadsetUsagePair: Sendable, Equatable {
+    public var page: UInt32
+    public var usage: UInt32
+    public init(page: UInt32, usage: UInt32) { self.page = page; self.usage = usage }
 }
 
 public enum HeadsetHIDElementKind: Sendable, Equatable {
