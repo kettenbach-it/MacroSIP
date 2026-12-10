@@ -331,8 +331,9 @@ struct Engine262ValueTests {
         #expect(CodecMapping.unique([CodecInfo(id: "G7221/16000/1", priority: 0), CodecInfo(id: "G7221/16000/1", priority: 200),
                                      CodecInfo(id: "GSM/8000/1", priority: 0)])
                 == [CodecInfo(id: "G7221/16000/1", priority: 200), CodecInfo(id: "GSM/8000/1", priority: 0)])
+        // Fork #40: G.722.1 is not built any more, so it ranks with the unknown ids (by name, after the known ones).
         #expect(CodecMapping.displayOrder(list).map(\.id) == [
-            "opus/48000/2", "PCMU/8000/1", "PCMA/8000/1", "G7221/16000/1", "GSM/8000/1", "speex/8000/1", "L16/8000/1"])
+            "opus/48000/2", "PCMU/8000/1", "PCMA/8000/1", "GSM/8000/1", "speex/8000/1", "G7221/16000/1", "L16/8000/1"])
     }
 
     /// Private and local IP literals, IPv4 and IPv6, bare or in a URI with user, port and

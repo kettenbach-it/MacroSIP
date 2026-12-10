@@ -22,7 +22,7 @@ let pjsipLibraries = [
     "pjsua", "pjsip-ua", "pjsip-simple", "pjsip",
     "pjmedia-codec", "pjmedia-videodev", "pjmedia-audiodev", "pjmedia",
     "pjnath", "pjlib-util", "srtp", "resample",
-    "gsmcodec", "speex", "ilbccodec", "g7221codec",     // GSM, Speex, iLBC, G.722.1 (26.2)
+    "gsmcodec", "speex", "ilbccodec",     // GSM, Speex, iLBC (26.2); G.722.1 dropped (fork #40, ADR 0015)
     "webrtc", "pj",
 ]
 

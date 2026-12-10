@@ -1050,8 +1050,6 @@ These four codecs come first [decided Q8.3]. Seven more follow, all off until tu
 
 | Codec | Checked | Sample rate | Bitrate |
 |---|---|---|---|
-| G.722.1 (Siren 7) | off | 16 kHz | 16–32 kbit/s |
-| G.722.1C (Siren 14) | off | 32 kHz | 24–48 kbit/s |
 | GSM | off | 8 kHz | 13 kbit/s |
 | iLBC | off | 8 kHz | 13–15 kbit/s |
 | Speex 8 kHz | off | 8 kHz | 2–25 kbit/s |
@@ -1690,7 +1688,7 @@ Strings marked "(proposed)" are not in the mockups; they are needed by the spec 
 | | Silence suppression (DTX) | `settings.codecs.opus.dtx` | |
 | | Packet-loss correction repairs lost packets for a little extra data; keep it on for Wi-Fi and mobile networks. Silence suppression saves bandwidth during pauses but can clip the start of a word; use it only on a slow connection. | `settings.codecs.opus.footer` | Full text in 8.5. |
 | | Drag rows or use the arrows to reorder. Unchecked codecs are never offered. At least one codec must stay enabled. | `settings.codecs.footer` | |
-| | Wideband codecs (Opus, G.722, G.722.1, Speex 16 and 32 kHz) work only if the PBX supports them. | `settings.codecs.footer.wideband` | Codec names (G.722.1, GSM, iLBC, Speex) are not translated. |
+| | Wideband codecs (Opus, G.722, G.722.1, Speex 16 and 32 kHz) work only if the PBX supports them. | `settings.codecs.footer.wideband` (fork #40: `settings.codecs.footer.wideband2` without G.722.1) | Codec names (G.722.1, GSM, iLBC, Speex) are not translated. |
 | | Save recordings to | `settings.recording.folder` | |
 | | MacroSIP Recordings | `settings.recording.folderName` | Default folder name. |
 | | Record all calls automatically | `settings.recording.auto` | |

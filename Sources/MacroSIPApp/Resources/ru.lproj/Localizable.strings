@@ -834,3 +834,6 @@
 /* third-party licenses (fork #36) */
 "about.thirdParty" = "Лицензии стороннего ПО";
 "menu.thirdParty" = "Лицензии стороннего ПО";
+
+/* codecs without G.722.1 (fork #40) */
+"settings.codecs.footer.wideband2" = "Широкополосные кодеки (Opus, G.722, Speex 16 и 32 кГц) работают, только если их поддерживает АТС.";

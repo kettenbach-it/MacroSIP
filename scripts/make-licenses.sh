@@ -23,7 +23,7 @@ ver() { basename "$1" .tar.gz | sed 's/^[a-z]*-//'; }
 PJV="pjproject-$(ver "$PJ")"; SSLV="openssl-$(ver "$SSL")"; OPUSV="opus-$(ver "$OPUS")"
 tar -xzf "$PJ" -C "$TMP" "$PJV/COPYING" "$PJV/third_party/srtp/LICENSE" "$PJV/third_party/webrtc/LICENSE" \
   "$PJV/third_party/webrtc/LICENSE_THIRD_PARTY" "$PJV/third_party/speex/COPYING" "$PJV/third_party/gsm/COPYRIGHT" \
-  "$PJV/third_party/resample/COPYING" "$PJV/third_party/g7221/common/defs.h" "$PJV/third_party/ilbc/iLBC_define.h"
+  "$PJV/third_party/resample/COPYING" "$PJV/third_party/ilbc/iLBC_define.h"
 tar -xzf "$SSL" -C "$TMP" "$SSLV/LICENSE.txt"
 tar -xzf "$OPUS" -C "$TMP" "$OPUSV/COPYING"
 
@@ -53,7 +53,6 @@ section() {   # name, version, license, file
   printf '  %-26s %-20s %s\n' "GSM 06.10 (in PJSIP)" "TU Berlin license" "Jutta Degener, Carsten Bormann"
   printf '  %-26s %-20s %s\n' "libresample (in PJSIP)" "LGPL-2.1" "Dominic Mazzoni"
   printf '  %-26s %-20s %s\n' "iLBC (in PJSIP)" "RFC 3951 code" "The Internet Society"
-  printf '  %-26s %-20s %s\n' "G.722.1 (in PJSIP)" "Polycom" "Polycom, Inc."
   section "PJSIP" "$(ver "$PJ")" "GNU General Public License v2 or later" "$TMP/$PJV/COPYING"
   section "OpenSSL" "$(ver "$SSL")" "Apache License 2.0" "$TMP/$SSLV/LICENSE.txt"
   section "Opus" "$(ver "$OPUS")" "BSD-3-Clause" "$TMP/$OPUSV/COPYING"
@@ -66,7 +65,5 @@ section() {   # name, version, license, file
   section "libresample" "(bundled with PJSIP)" "GNU Lesser General Public License v2.1" "$TMP/$PJV/third_party/resample/COPYING"
   header "$TMP/$PJV/third_party/ilbc/iLBC_define.h" > "$TMP/ilbc.txt"
   section "iLBC" "(RFC 3951 reference code, bundled with PJSIP)" "see notice" "$TMP/ilbc.txt"
-  header "$TMP/$PJV/third_party/g7221/common/defs.h" > "$TMP/g7221.txt"
-  section "G.722.1 (Siren7/Siren14)" "(ITU-T reference code, bundled with PJSIP)" "Polycom, Inc.; use requires a license from Polycom" "$TMP/g7221.txt"
 } > "$OUT"
 echo "    third-party licenses: $(grep -c '^License: ' "$OUT") components, $(wc -c < "$OUT" | tr -d ' ') bytes"

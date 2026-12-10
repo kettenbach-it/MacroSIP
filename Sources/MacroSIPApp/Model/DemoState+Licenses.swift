@@ -13,9 +13,10 @@ extension DemoState {
             return
         }
         let needed = ["PJSIP", "OpenSSL", "Apache License", "Opus", "Sparkle", "libsrtp", "WebRTC", "Speex", "GSM 06.10",
-                      "libresample", "GNU LESSER GENERAL PUBLIC LICENSE", "iLBC", "G.722.1", "GNU GENERAL PUBLIC LICENSE"]
+                      "libresample", "GNU LESSER GENERAL PUBLIC LICENSE", "iLBC", "GNU GENERAL PUBLIC LICENSE"]
         let missing = needed.filter { !text.contains($0) }
         check("third-party licenses: every linked component and its license text is listed", missing.isEmpty, "\(missing)")
+        check("third-party licenses: no G.722.1 (dropped, fork #40)", !text.contains("Polycom"), "")
     }
 }
 #endif

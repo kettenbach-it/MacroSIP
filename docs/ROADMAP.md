@@ -32,7 +32,7 @@ Audio and codecs:
 - Automatic switch to a headset when it is connected, and back when it is removed; USB headset buttons (answer, hang up, mute, redial) with indicator lights.
 - Audio test (tone on the chosen speaker, microphone meter); sound events for connected and ended calls, dial pad keys, new voicemail and errors.
 - System voice processing (noise suppression, automatic gain) through VoiceProcessingIO with the default devices; a chosen non-default device uses the built-in echo canceller.
-- Codecs: Opus, G.722, G.711 and, off until turned on, G.722.1, GSM, iLBC, Speex. No G.729.
+- Codecs: Opus, G.722, G.711 and, off until turned on, GSM, iLBC, Speex. No G.729. G.722.1 dropped in the fork (ADR 0015).
 
 Contacts, presence and the directory:
 

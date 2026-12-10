@@ -96,7 +96,7 @@ Messages: the conversation list, and a conversation open:
 - IPv6 next to IPv4: SIP over UDP, TCP and TLS and the audio over IPv6, for a server given by an IPv6 address or by a host name with IPv6 (AAAA) records. Per account, IP protocol Auto (an IP address picks its own protocol, a host name follows the order macOS returns and tries the other protocol when the server does not answer), IPv4 only or IPv6 only. Over IPv6 there is no STUN; ICE works over IPv6 too.
 - After a network drop, an IP change or sleep the accounts register again at once, with backoff while the network is down; a running call survives an IP change. The status bar and the call window show "No network" and "Reconnecting…".
 - Network pane: RTP port range, rport, DNS SRV with a custom nameserver.
-- Codecs: Opus (with FEC and DTX), G.722, G.711 and, off until you turn them on, G.722.1, GSM, iLBC and Speex.
+- Codecs: Opus (with FEC and DTX), G.722, G.711 and, off until you turn them on, GSM, iLBC and Speex (G.722.1 is not built in this fork, ADR 0015).
 - Voicemail indicator (MWI) per account: a badge in the status bar and a one-click call to the voicemail number.
 
 **Contacts, presence and directory**
