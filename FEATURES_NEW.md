@@ -6,11 +6,28 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+
 ### Compact window: a Contacts tab
 Fork #37, PR #38 · Upstream: no (fork only)
 
 - The compact window has two tabs: **Keys & Favorites** (quick keys with BLF lamps, favourite contacts) and
   **Contacts** (the full contact list with search and presence).
+
+### Shortcuts, Spotlight and Siri (App Intents)
+Fork #26, PR #35 · Upstream: no (fork only)
+
+- Actions in the Shortcuts app: **Call Contact** (favourites first), **Call Number**, **Call Back Last Caller**,
+  **Set Do Not Disturb**, **Show Compact Window**; Spotlight and Siri phrases such as "Call Jasmin with MacroSIP",
+  "Call back with MacroSIP", "Do Not Disturb in MacroSIP".
+- Built without an Xcode project: `scripts/make-appintents.sh` writes `Metadata.appintents` into the bundle.
+  English titles for now.
+
+### Accounts list: a pencil to edit each account
+Fork #33, PR #34 · Upstream: no (fork only)
+
+- Settings › Accounts shows a pencil at the end of every row that opens the account editor; double-click still works.
+- Quantum-safe accounts carry the orbit glyph after their name (accent when connected with ML-KEM, grey when
+  "Post-quantum only" is set but not connected).
 
 ### Compact window and "Call with MacroSIP"
 Fork #8, PR #32 · Upstream: no (fork only)

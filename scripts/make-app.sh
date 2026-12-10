@@ -148,6 +148,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </plist>
 PLIST
 
+"$ROOT/scripts/make-appintents.sh" "$CONFIG" "$APP"      # fork #26: Shortcuts, Spotlight, Siri
 echo "==> codesign (ad hoc, hardened runtime)"
 # Hardened runtime everywhere. An ad hoc signature has no Team ID, so library validation would refuse
 # the embedded Sparkle.framework; packaging/Entitlements.plist therefore carries

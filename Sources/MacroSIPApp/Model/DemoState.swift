@@ -1320,6 +1320,7 @@ enum DemoState {
         await quickKeysSelftest(model, mock: mock, check: { name, ok, detail in check(name, ok, detail) })
         await quantumSafeSelftest(model, check: { name, ok, detail in check(name, ok, detail) })      // fork #29, #30
         await compactSelftest(model, check: { name, ok, detail in check(name, ok, detail) })      // fork #8
+        await appIntentsSelftest(model, check: { name, ok, detail in check(name, ok, detail) })      // fork #26
 
         // settings
         model.updateSettings { $0.codecOrder.swapAt(0, 1) }

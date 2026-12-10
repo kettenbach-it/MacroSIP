@@ -1008,6 +1008,10 @@ enum L {
     static func forwardExplanation(_ target: String) -> String {
         loc("forward.explanation", "The call goes to \(target) without being answered here.")
     }
+    // MARK: account list edit button (fork)
+    static var accountsFooterEditButton: String { loc("accounts.list.footer.edit", "Click the pencil (or double-click an account) to edit it. Drag to reorder; the order is used in the account picker and the status bar.") }
+    static var accountQuantumConfiguredHelp: String { loc("accounts.quantum.configured.help", "Post-quantum only: connects only with an ML-KEM key exchange (not connected now).") }
+    static func accountEditHelp(_ name: String) -> String { loc("accounts.editRow.help", "Edit \(name)") }
     // MARK: compact window and the call service (fork #8)
     static var compactMenu: String { loc("compact.menu", "Compact Window") }
     static var compactSettingHelp: String { loc("compact.setting.help", "A narrow window with the number field, quick keys and favourites. ⌥⌘K switches.") }
