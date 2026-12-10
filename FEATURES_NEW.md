@@ -6,6 +6,15 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Shortcuts, Spotlight and Siri (App Intents)
+Fork #26 · Upstream: no (fork only)
+
+- Actions in the Shortcuts app: **Call Contact** (favourites first), **Call Number**, **Call Back Last Caller**,
+  **Set Do Not Disturb**, **Show Compact Window**; Spotlight and Siri phrases such as "Call Jasmin with MacroSIP",
+  "Call back with MacroSIP", "Do Not Disturb in MacroSIP".
+- Built without an Xcode project: `scripts/make-appintents.sh` writes `Metadata.appintents` into the bundle.
+  English titles for now.
+
 ### Compact window and "Call with MacroSIP"
 Fork #8, PR #32 · Upstream: no (fork only)
 
