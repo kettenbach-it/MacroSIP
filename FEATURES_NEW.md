@@ -46,7 +46,7 @@ Fork #5, PR #10 · Upstream: no (fork only)
 ## Fixes
 
 ### Headset buttons never trigger the Input Monitoring prompt by surprise
-Fork #27 · Upstream: no (fork only; the cause was explained in HSMM/MacroSIP#22)
+Fork #27, PR #28 · Upstream: no (fork only; the cause was explained in HSMM/MacroSIP#22)
 
 - A headset that macOS counts as keyboard-like (Keyboard or Keypad collection, or Consumer Control without a Telephony
   collection) is opened only once
