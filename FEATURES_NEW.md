@@ -98,7 +98,7 @@ Fork #5, PR #10 · Upstream: no (fork only)
 ## Fixes
 
 ### G.722.1 is not built
-Fork #40 · Upstream: no (fork only)
+Fork #40, PR #41 · Upstream: no (fork only)
 
 - G.722.1 (Siren7/14) is Polycom's all-rights-reserved reference code that needs a license agreement; the fork no
   longer builds or offers it (ADR 0015). Wideband stays with Opus, G.722 and Speex.
