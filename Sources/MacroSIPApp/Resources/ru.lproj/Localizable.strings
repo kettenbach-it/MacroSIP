@@ -804,3 +804,11 @@
 "headset.permission.help" = "Для кнопок вызова %@ нужен мониторинг ввода. MacroSIP читает только телефонные кнопки.";
 "headset.permission.allow" = "Разрешить…";
 "headset.permission.openSettings" = "Открыть Системные настройки…";
+
+/* quantum-safe calls (fork #29), hold music from the PBX (fork #30) */
+"call.quantumSafe" = "Квантово-устойчиво";
+"call.quantumSafe.help" = "Постквантовая защита до АТС: %@ · SRTP. Ключи SRTP передаются внутри этого соединения, поэтому запись разговора нельзя будет расшифровать позже с помощью квантового компьютера. Защита заканчивается на АТС.";
+"incoming.quantumSafe.help" = "Этот аккаунт подключён с постквантовым обменом ключами.";
+"calllog.quantumSafe.help" = "Этот звонок был квантово-устойчивым (постквантовый TLS и SRTP).";
+"settings.audio.holdMusic.pbx" = "От АТС";
+"settings.audio.holdMusic.pbx.footer" = "АТС проигрывает свою музыку ожидания, если она есть; иначе собеседник слышит тишину.";

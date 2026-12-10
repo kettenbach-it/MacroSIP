@@ -280,7 +280,7 @@ Screen 03. Main window, Call Log tab, two missed calls unseen. Includes the Clea
 | All / Missed | segmented control, 2 segments | All shows every entry. Missed shows only missed entries; date headers without missed entries are hidden; the "Today" header remains only when it has a missed entry. Switching does not clear the badge. | Enabled. |
 | Clear… | button, small | Opens the confirmation alert (below). | Disabled when the log is empty. |
 | Section header | label, 11 pt semibold | "Today", "Yesterday", then dates such as "Mon, 6 Oct" (system short date). | n/a |
-| Call row | list row | Direction icon (see below), remote party name (bold), second line: number or URI, then "·", then the account tag (10 pt, grey chip). Right column: time (11.5 pt, tabular digits) above duration `m:ss`, or the word "missed" for missed calls. | Enabled. |
+| Call row | list row | Direction icon (see below), remote party name (bold), second line: number or URI, then "·", then the account tag (10 pt, grey chip). Fork #29: after the tag a 10 pt orbit glyph when the call was quantum-safe (`CallLogEntry.postQuantum`; tooltip `calllog.quantumSafe.help`). Right column: time (11.5 pt, tabular digits) above duration `m:ss`, or the word "missed" for missed calls. | Enabled. |
 | Row, missed | list row | Icon and name in red; right column shows "missed" in place of duration. | Enabled. |
 | Row, unknown remote party | list row | Name replaced by the number, second line "Unknown · account". | Enabled. |
 | Row, with a note | list row | A third line in orange: "Rejected: call limit", "Connection lost" or, in single-call mode, "Rejected: on another call" (code `busy`; a second caller turned away with 486 while you were on a call). | Enabled. |
@@ -366,6 +366,7 @@ Body height 392 pt, flexible content, centred column.
 | Account | "via %@" with account short name | Read-only. Shown only when two or more accounts are enabled (with one account it says nothing). |
 | Quality | codec name and sample rate ("Opus 48 kHz") plus 4 signal bars | Bars come from the engine's call quality, polled every 2 s while the call is connected (not on hold): good = 4 green bars, fair = 3 or 2 orange bars (3 when MOS is 3.6 or more), poor = 1 red bar; dim bars until the first sample. Hover shows "Loss 0.5 % · Jitter 12 ms · RTT 48 ms · MOS 4.3" (RTT "–" while unknown). |
 | SRTP | lock glyph and "SRTP" | Shown only when SRTP is actually active on the call. Tooltip "Media encrypted with SRTP". Never a "no SRTP" chip: an unencrypted call shows nothing. |
+| Quantum-safe (fork #29) | orbit glyph (accent colour, an electron circles the first orbit about every 3 s; still with Reduce Motion) and "Quantum-safe" in accent colour | Replaces the SRTP chip when the call is quantum-safe: SRTP active and the account's TLS connection uses an ML-KEM key exchange (the SDES keys travel inside it). Tooltip "Post-quantum protected to the PBX: <TLS 1.3 · group · cipher> · SRTP. … The protection ends at the PBX." (`call.quantumSafe`, `call.quantumSafe.help`). Classical TLS keeps the SRTP chip. |
 | Volume | small speaker icon (no fill, same height as the chips), always the last item of the row | Opens the call volume popover (below). In screen 5 and the conference the button sits at the right end of the header line. Tooltip "Call volume". |
 | REC | red pill, white text, white dot, "REC %@" with the elapsed recording time | Shown while recording, in the state line (item 5), not in the chip row. |
 
@@ -581,7 +582,7 @@ Non-activating floating panel, always on top, on all Spaces, 300 pt wide, rounde
 | # | Element | Notes |
 |---|---|---|
 | 1 | Avatar, 48 pt circle, initials | |
-| 2 | Eyebrow line, 11 pt, secondary, with bell glyph | "Incoming call on %@" with the account short name in primary colour. |
+| 2 | Eyebrow line, 11 pt, secondary, with bell glyph | "Incoming call on %@" with the account short name in primary colour. Fork #29: followed by the orbit glyph (10 pt, accent) when the account is connected with post-quantum key exchange; tooltip `incoming.quantumSafe.help`. |
 | 3 | Name, 17 pt semibold | Remote party name. |
 | 4 | Number, 12.5 pt, secondary | Remote party number or URI. |
 | 5 | Auto-answer strip | See 6.5. |
@@ -953,7 +954,7 @@ Group footer: "Built-in choices: Classic, Digital, Soft. "Custom file…" accept
 
 | Row | Type | Behaviour |
 |---|---|---|
-| Source | popup | Built-in (a short looping melody, default), "Custom: office-hold.m4a" when a file was chosen, "Custom file…" (open panel: WAV, AIFF, M4A, MP3 and anything else AVFoundation reads; the engine converts it once), a separator, Off (silence). Applied at once, also to calls already on hold. |
+| Source | popup | Built-in (a short looping melody, default), "Custom: office-hold.m4a" when a file was chosen, "Custom file…" (open panel: WAV, AIFF, M4A, MP3 and anything else AVFoundation reads; the engine converts it once), a separator, From the PBX (fork #30; was "Off": MacroSIP sends nothing and the PBX plays its own music on hold, if it has one; default for new installations, a settings file without the field stays Built-in). Applied at once, also to calls already on hold. The footer reads "The PBX plays its own music on hold, if it has one; otherwise the caller hears silence." while From the PBX is chosen (`settings.audio.holdMusic.pbx`, `.pbx.footer`). |
 
 Group footer: "The other party hears this while the call is on hold." A file the engine cannot read keeps the previous source; the footer then shows "The file could not be used: <reason>" and a banner says the same.
 

@@ -6,6 +6,17 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Quantum-safe calls shown prominently; hold music from the PBX
+Fork #29, #30 · Upstream: no (fork only)
+
+- A call is **quantum-safe** when SRTP is active and its account's TLS connection uses an ML-KEM key exchange (the
+  SRTP keys travel inside it). The call screen shows **Quantum-safe** with an orbiting glyph in place of the SRTP
+  chip (tooltip with TLS version, group and cipher, and that the protection ends at the PBX); the incoming call shows
+  the glyph after the account; the call log marks quantum-safe calls.
+- Hold music **From the PBX** (was "Off"): MacroSIP sends nothing on hold and the PBX plays its own music; default for
+  new installations.
+- Docs: SCREENS.md 3, 5, 6.1, 8.3.
+
 ### Up to 36 quick keys, a full-height strip, and a menu bar click that opens the window
 Fork #3, #23, PR #25 · Upstream: no (fork only)
 

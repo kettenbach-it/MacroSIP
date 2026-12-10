@@ -305,7 +305,9 @@ struct EngineSoundValueTests {
 
     @Test func settingsDecodeDefaultsAndRoundTrip() throws {
         let old = try JSONDecoder().decode(AppSettings.self, from: Data(#"{"callLogLimit":50}"#.utf8))
-        #expect(old.audio.holdMusic == .builtIn && old.audio.soundEvents == SoundEventSettings())
+        // fork #30: a file without an audio group gets the new default (From the PBX = .off); one with an audio group
+        // but no holdMusic stays Built-in (PostQuantumCallTests).
+        #expect(old.audio.holdMusic == .off && old.audio.soundEvents == SoundEventSettings())
         #expect(!old.audio.soundEvents.message)
         let before26_3 = try JSONDecoder().decode(SoundEventSettings.self, from: Data(#"{"callEvents":true,"voicemail":true}"#.utf8))
         #expect(before26_3.callEvents && before26_3.voicemail && !before26_3.message)

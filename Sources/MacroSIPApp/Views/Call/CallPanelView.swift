@@ -89,7 +89,9 @@ struct SingleCallView: View {
             if let codec = codecDisplay(call.codec) {
                 CodecChip(call: call, codec: codec)
             }
-            if call.isSecure {
+            if model.isQuantumSafe(call) {
+                QuantumSafeChip(call: call)      // fork #29
+            } else if call.isSecure {
                 Chip { Image(systemName: "lock.fill").font(.system(size: 9)); Text(L.callSRTP) }
                     .help(L.callSRTPHelp)
             }

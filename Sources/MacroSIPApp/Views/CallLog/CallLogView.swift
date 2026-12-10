@@ -112,6 +112,9 @@ struct CallLogView: View {
                         .font(.system(size: 10))
                         .padding(.horizontal, 5)
                         .background(RoundedRectangle(cornerRadius: 4).fill(selected ? Color.white.opacity(0.2) : Theme.fill))
+                    if e.postQuantum == true {      // fork #29
+                        OrbitGlyphView(size: 10, color: selected ? .white : .accentColor).help(L.logQuantumSafeHelp)
+                    }
                 }
                 .font(.system(size: 11.5))
                 .foregroundStyle(selected ? Color.white.opacity(0.8) : Theme.label2)

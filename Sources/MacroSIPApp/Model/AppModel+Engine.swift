@@ -257,10 +257,11 @@ extension AppModel {
         let direction: CallDirection = (info.direction == .incoming && info.startedAt == nil && !answeredElsewhere)
             ? .missed : info.direction
         let started = info.startedAt ?? Date().addingTimeInterval(-duration)
-        let entry = CallLogEntry(
+        var entry = CallLogEntry(
             direction: direction, remoteNumber: info.remote.number.isEmpty ? info.remote.uri : info.remote.number,
             remoteDisplayName: resolvedRemoteName(info.remote), accountID: info.accountID,
             startedAt: started, duration: (direction == .missed || answeredElsewhere) ? 0 : duration, note: note)
+        entry.postQuantum = takeQuantumSafeMark(info.id)      // fork #29
         do { try callLogStore.append(entry) } catch { report(error) }
         // The recording of this call: already converted, or still being converted (it then finds the entry by call).
         if let url = recordingByCall.removeValue(forKey: info.id) {
@@ -278,6 +279,7 @@ extension AppModel {
         if liveCalls.isEmpty { callVolumeShown = false }
         refreshIncomingPresentation()
         syncHeadsetIndicators()
+        trackQuantumSafeCalls()      // fork #29
     }
 
     // MARK: - Devices and codecs
