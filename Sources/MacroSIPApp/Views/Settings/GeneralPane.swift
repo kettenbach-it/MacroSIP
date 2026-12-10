@@ -37,6 +37,8 @@ struct GeneralPane: View {
                 FormRow(label: L.showInDock) {
                     Toggle("", isOn: model.binding(\.general.showDockIcon)).labelsHidden().toggleStyle(.switch)
                 }
+                FormDivider()
+                MenuBarClickRow()      // fork #23
             }
             DoNotDisturbGroup()
             FormGroup(header: L.messagesSwitchHeader, footer: L.messagesSwitchFooter) {

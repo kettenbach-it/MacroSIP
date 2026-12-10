@@ -1011,5 +1011,10 @@ enum L {
     // MARK: quick key slots (fork #3, SCREENS.md 11)
     static var quickKeysSlotsLabel: String { loc("quickkeys.slots.label", "Number of keys") }
     static func quickKeysCountOf(_ n: Int, _ total: Int) -> String { loc("quickkeys.count.of", "\(n) of \(total) keys") }
+    // MARK: menu bar click (fork #23, SCREENS.md 8.1)
+    static var menuBarClickLabel: String { loc("settings.general.menuBarClick", "Clicking the menu bar icon") }
+    static var menuBarClickMenu: String { loc("settings.general.menuBarClick.menu", "Shows the menu") }
+    static var menuBarClickWindow: String { loc("settings.general.menuBarClick.window", "Opens the window") }
+    static var menuBarClickHelp: String { loc("settings.general.menuBarClick.help", "Right-click always shows the menu.") }
     static var quickKeysShortcutsNoteAny: String { loc("quickkeys.shortcuts.note2", "⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. The other keys are click-only.") }
 }

@@ -190,6 +190,7 @@ public struct GeneralSettings: Codable, Equatable, Sendable {
     /// Settings › General › Messages: text messages (SIP MESSAGE) are opt-in. Off hides the Messages tab and the Send Message
     /// items, drops incoming messages and keeps messages.json as it is.
     public var messagesEnabled: Bool
+    public var menuBarClick: MenuBarClick = .menu      // fork #23, MenuBarClick.swift
 
     public init(
         launchAtLogin: Bool = false,
@@ -237,6 +238,7 @@ public struct GeneralSettings: Codable, Equatable, Sendable {
         contactSort = try c.decodeIfPresent(ContactSortOrder.self, forKey: .contactSort) ?? .firstName
         debugMode = (try? c.decodeIfPresent(Bool.self, forKey: .debugMode)) ?? false
         messagesEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .messagesEnabled)) ?? false
+        menuBarClick = (try? c.decodeIfPresent(MenuBarClick.self, forKey: .menuBarClick)) ?? .menu      // fork #23
     }
 }
 

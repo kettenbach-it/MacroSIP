@@ -64,6 +64,34 @@ extension DemoState {
         }
         model.updateSettings { $0.quickKeys = saved }
         await wait(0.2)
+        await menuBarClickSelftest(model, check: check)
+    }
+
+    /// Fork #23: the menu bar icon's left click with "Shows the menu" and "Opens the window".
+    @MainActor
+    static func menuBarClickSelftest(_ model: AppModel, check: (String, Bool, String) -> Void) async {
+        func wait(_ s: Double) async { try? await Task.sleep(for: .seconds(s)) }
+        let saved = model.settings.general.menuBarClick
+        model.updateSettings { $0.general.menuBarClick = .menu }
+        check("menu bar click: \"Shows the menu\" leaves the click to the menu", model.handleMenuBarLeftClick() == false, "")
+        model.updateSettings { $0.general.menuBarClick = .window }
+        if let window = model.mainWindow {
+            window.orderOut(nil)
+            await wait(0.4)
+            let shown = model.handleMenuBarLeftClick()
+            await wait(0.6)
+            check("menu bar click: a click shows the hidden window", shown && window.isVisible, "visible=\(window.isVisible)")
+            if model.mainWindowIsFrontmost {
+                let hid = model.handleMenuBarLeftClick()
+                await wait(0.4)
+                check("menu bar click: a second click hides the frontmost window", hid && !window.isVisible, "visible=\(window.isVisible)")
+            } else {
+                check("menu bar click: the shown window is frontmost", false, "app active=\(NSApp.isActive)")
+            }
+            model.showMainWindow()
+            await wait(0.4)
+        }
+        model.updateSettings { $0.general.menuBarClick = saved }
     }
 }
 #endif
