@@ -828,3 +828,4 @@
 /* account list edit button (fork) */
 "accounts.editRow.help" = "Edit %@";
 "accounts.list.footer.edit" = "Click the pencil (or double-click an account) to edit it. Drag to reorder; the order is used in the account picker and the status bar.";
+"accounts.quantum.configured.help" = "Post-quantum only: connects only with an ML-KEM key exchange (not connected now).";

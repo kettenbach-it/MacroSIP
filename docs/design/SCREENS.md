@@ -1184,7 +1184,7 @@ Note for incoming window: shows the countdown and Cancel whenever auto-answer wi
 
 ## 9. Account editor
 
-Screen 09. Sheet on Settings › Accounts. 500 pt wide (460 in the mockup; widened so the Russian button labels fit). Opens from "+", "Edit…", double-click and (fork #33) the pencil button at the end of every account row (tooltip "Edit <name>", `accounts.editRow.help`; white on the selected row). Title "Edit Account" for existing accounts (`account.title.edit`); "New Account" for new (proposed).
+Screen 09. Sheet on Settings › Accounts. 500 pt wide (460 in the mockup; widened so the Russian button labels fit). Opens from "+", "Edit…", double-click and (fork #33) the pencil button at the end of every account row (tooltip "Edit <name>", `accounts.editRow.help`; white on the selected row). The Name column also shows the orbit glyph after the name of a quantum-safe account (fork #29): accent while the connection uses ML-KEM (tooltip: the connection summary), secondary when "Post-quantum only" is set but the account is not connected (`accounts.quantum.configured.help`). Title "Edit Account" for existing accounts (`account.title.edit`); "New Account" for new (proposed).
 
 ### Layout (top to bottom)
 

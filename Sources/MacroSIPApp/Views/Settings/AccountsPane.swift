@@ -148,6 +148,7 @@ struct AccountTableRow: View {
             StatusDot(kind: model.dot(for: account), size: 8).frame(width: 16)
             HStack(spacing: 6) {
                 Text(account.displayName).lineLimit(1).foregroundStyle(account.enabled ? .primary : .secondary)
+                AccountQuantumBadge(account: account, selected: selected)      // fork #29: quantum-safe accounts
                 if account.isDefaultOutgoing {
                     Text(L.accountsBadgeDefault)
                         .font(.system(size: 10, weight: .semibold))
