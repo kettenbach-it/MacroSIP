@@ -66,6 +66,8 @@ struct AppCommands: Commands {
             // Placeholder: `QuickKeysMenu` hides it and puts the real, validated items (View › Show Quick Keys,
             // Call › Quick keys › ⌘1…⌘9) in its place; SwiftUI would not refresh them when the keys change.
             Button(L.quickKeysShow) {}
+            Button(L.compactMenu) { model.toggleCompactWindow() }      // fork #8
+                .keyboardShortcut("k", modifiers: [.command, .option])
         }
         CommandGroup(after: .windowArrangement) {
             Button(L.menuShowApp(model.appName)) { model.showMainWindow() }

@@ -814,3 +814,13 @@
 "settings.audio.holdMusic.pbx.footer" = "АТС проигрывает свою музыку ожидания, если она есть; иначе собеседник слышит тишину.";
 "call.quantumSafe.with" = "Квантово-устойчивый звонок:";
 "call.quantumSafe.notE2E" = "До АТС · не сквозное шифрование";
+
+/* compact window and the call service (fork #8) */
+"compact.menu" = "Компактное окно";
+"compact.setting.help" = "Узкое окно с полем номера, быстрыми клавишами и избранным. ⌥⌘K переключает.";
+"compact.favorites" = "Избранное";
+"compact.empty" = "Добавьте быстрые клавиши в Настройках › Быстрые клавиши или отметьте контакты как избранные.";
+"compact.call.help" = "Позвонить: %@";
+"compact.show" = "Компактное окно";
+"compact.hide" = "Полное окно";
+"service.noNumber" = "В выделенном тексте нет номера телефона.";

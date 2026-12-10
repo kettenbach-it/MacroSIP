@@ -9,12 +9,14 @@ struct MainWindowView: View {
     var body: some View {
         @Bindable var model = model
         HStack(spacing: 0) {
+            if model.compactWindow { CompactWindowView() } else {      // fork #8: the compact window
             VStack(spacing: 0) {
                 mainColumn
                 if model.quickKeyPanel == .bottom { QuickKeysPanel(placement: .dock) }
             }
             .frame(width: 340)
             if model.quickKeyPanel == .right { QuickKeysPanel(placement: .side).frame(height: 520) }
+            }
         }
         .sheet(item: $model.mainEditor) { request in
             AccountEditorSheet(accountID: request.accountID, compact: true)
@@ -155,7 +157,7 @@ struct StatusBar: View {
                     Text(L.statusNoNetwork)
                 }
                 Spacer(minLength: 0)
-            } else if model.enabledAccounts.count > 3 {
+            } else if model.enabledAccounts.count > 3 || (model.compactWindow && model.enabledAccounts.count > 1) {      // fork #8: the compact window always summarises
                 let shown = model.enabledAccounts
                 let s = model.registrationSummary
                 Button { openAccountMenu() } label: {
@@ -211,6 +213,8 @@ struct StatusBar: View {
                 .help("\(L.menuVoicemail): \(L.voicemailNewCount(count))")
                 .accessibilityLabel("\(L.menuVoicemail): \(L.voicemailNewCount(count))")
             }
+            CompactWindowButton()      // fork #8
+            if !model.compactWindow {      // fork #8: the compact window shows the keys itself
             Button { model.toggleQuickKeysPanel() } label: {
                 Image(systemName: "square.grid.3x3").font(.system(size: 11))
                     .foregroundStyle(model.quickKeyPanel == .off ? Theme.label2 : Theme.blue)
@@ -219,6 +223,7 @@ struct StatusBar: View {
             .buttonStyle(.plain)
             .help(model.quickKeyPanel == .off ? L.quickKeysShow : L.quickKeysHide)
             .accessibilityLabel(model.quickKeyPanel == .off ? L.quickKeysShow : L.quickKeysHide)
+            }
             // Settings, always one click away (same as MacroSIP › Settings…, ⌘,).
             Button { model.openSettings() } label: {
                 Image(systemName: "gearshape").font(.system(size: 11))

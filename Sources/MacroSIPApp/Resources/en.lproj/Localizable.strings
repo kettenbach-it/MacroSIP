@@ -814,3 +814,13 @@
 "settings.audio.holdMusic.pbx.footer" = "The PBX plays its own music on hold, if it has one; otherwise the caller hears silence.";
 "call.quantumSafe.with" = "Quantum-safe call with";
 "call.quantumSafe.notE2E" = "To the PBX · not end-to-end";
+
+/* compact window and the call service (fork #8) */
+"compact.menu" = "Compact Window";
+"compact.setting.help" = "A narrow window with the number field, quick keys and favourites. ⌥⌘K switches.";
+"compact.favorites" = "Favorites";
+"compact.empty" = "Add quick keys in Settings › Quick keys, or mark contacts as favourites.";
+"compact.call.help" = "Call %@";
+"compact.show" = "Compact window";
+"compact.hide" = "Full window";
+"service.noNumber" = "The selected text contains no phone number.";
