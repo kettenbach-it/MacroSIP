@@ -191,6 +191,7 @@ public struct GeneralSettings: Codable, Equatable, Sendable {
     /// items, drops incoming messages and keeps messages.json as it is.
     public var messagesEnabled: Bool
     public var menuBarClick: MenuBarClick = .menu      // fork #23, MenuBarClick.swift
+    public var compactWindow = false      // fork #8: the main window as a narrow strip (CompactWindowView)
 
     public init(
         launchAtLogin: Bool = false,
@@ -239,6 +240,7 @@ public struct GeneralSettings: Codable, Equatable, Sendable {
         debugMode = (try? c.decodeIfPresent(Bool.self, forKey: .debugMode)) ?? false
         messagesEnabled = (try? c.decodeIfPresent(Bool.self, forKey: .messagesEnabled)) ?? false
         menuBarClick = (try? c.decodeIfPresent(MenuBarClick.self, forKey: .menuBarClick)) ?? .menu      // fork #23
+        compactWindow = (try? c.decodeIfPresent(Bool.self, forKey: .compactWindow)) ?? false      // fork #8
     }
 }
 
