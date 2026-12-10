@@ -6,6 +6,13 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+
+### Compact window: a Contacts tab
+Fork #37, PR #38 · Upstream: no (fork only)
+
+- The compact window has two tabs: **Keys & Favorites** (quick keys with BLF lamps, favourite contacts) and
+  **Contacts** (the full contact list with search and presence).
+
 ### Shortcuts, Spotlight and Siri (App Intents)
 Fork #26, PR #35 · Upstream: no (fork only)
 
@@ -14,6 +21,7 @@ Fork #26, PR #35 · Upstream: no (fork only)
   "Call back with MacroSIP", "Do Not Disturb in MacroSIP".
 - Built without an Xcode project: `scripts/make-appintents.sh` writes `Metadata.appintents` into the bundle.
   English titles for now.
+
 ### Accounts list: a pencil to edit each account
 Fork #33, PR #34 · Upstream: no (fork only)
 

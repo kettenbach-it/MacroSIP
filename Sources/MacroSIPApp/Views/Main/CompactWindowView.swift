@@ -10,6 +10,7 @@ struct CompactWindowView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
+        @Bindable var model = model
         VStack(spacing: 0) {
             VStack(spacing: 0) {
                 AccountRow()
@@ -23,17 +24,30 @@ struct CompactWindowView: View {
                 Divider()
                 CompactCallBar(call: call)
             }
+            // Fork #37: keys and favourites on the first tab, the contacts on the second.
+            SegmentedTabs(items: [.init(value: CompactTab.keys, title: L.compactTabKeys),
+                                  .init(value: CompactTab.contacts, title: L.tabsContacts)],
+                          selection: $model.compactTab)
+                .padding(.horizontal, 10)
+                .padding(.bottom, 8)
             Divider()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-                    quickKeys
-                    favorites
-                    if model.quickKeyList.isEmpty && model.compactFavorites.isEmpty {
-                        Text(L.compactEmpty).font(.system(size: 11.5)).foregroundStyle(Theme.label2)
-                            .fixedSize(horizontal: false, vertical: true)
+            Group {
+                switch model.compactTab {
+                case .keys:
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 12) {
+                            quickKeys
+                            favorites
+                            if model.quickKeyList.isEmpty && model.compactFavorites.isEmpty {
+                                Text(L.compactEmpty).font(.system(size: 11.5)).foregroundStyle(Theme.label2)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .padding(10)
                     }
+                case .contacts:
+                    ContactsView()
                 }
-                .padding(10)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Theme.content)

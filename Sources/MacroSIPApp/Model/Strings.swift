@@ -1015,6 +1015,7 @@ enum L {
     // MARK: compact window and the call service (fork #8)
     static var compactMenu: String { loc("compact.menu", "Compact Window") }
     static var compactSettingHelp: String { loc("compact.setting.help", "A narrow window with the number field, quick keys and favourites. ⌥⌘K switches.") }
+    static var compactTabKeys: String { loc("compact.tab.keys", "Keys & Favorites") }
     static var compactFavorites: String { loc("compact.favorites", "Favorites") }
     static var compactEmpty: String { loc("compact.empty", "Add quick keys in Settings › Quick keys, or mark contacts as favourites.") }
     static func compactCallHelp(_ name: String) -> String { loc("compact.call.help", "Call \(name)") }

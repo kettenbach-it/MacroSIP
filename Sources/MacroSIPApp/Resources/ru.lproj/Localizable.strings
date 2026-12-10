@@ -824,6 +824,7 @@
 "compact.show" = "Компактное окно";
 "compact.hide" = "Полное окно";
 "service.noNumber" = "В выделенном тексте нет номера телефона.";
+"compact.tab.keys" = "Клавиши и избранное";
 
 /* account list edit button (fork) */
 "accounts.editRow.help" = "Изменить «%@»";

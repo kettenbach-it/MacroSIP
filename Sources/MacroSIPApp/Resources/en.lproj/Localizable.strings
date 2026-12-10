@@ -824,6 +824,7 @@
 "compact.show" = "Compact window";
 "compact.hide" = "Full window";
 "service.noNumber" = "The selected text contains no phone number.";
+"compact.tab.keys" = "Keys & Favorites";
 
 /* account list edit button (fork) */
 "accounts.editRow.help" = "Edit %@";
