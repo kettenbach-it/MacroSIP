@@ -25,7 +25,9 @@ automation). The app should work as a narrow strip at the right screen edge, ful
 
 - Dozens of dashed "Add…" rows that push the real keys out of sight in a small configuration.
 - A window taller than the screen.
-- Changing behaviour for anyone who does not touch the new settings.
+- Changing behaviour for anyone who does not touch the new settings. One intended exception: panel "Bottom" with
+  the default 12 slots now shows all 12 keys (160 pt instead of 92 pt), because 6 visible keys and scrolling was the
+  complaint.
 
 ## Approaches considered
 
