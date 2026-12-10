@@ -6,6 +6,16 @@ Add an entry with every feature or fix merged into `main`.
 
 ## Features
 
+### Up to 36 quick keys, a full-height strip, and a menu bar click that opens the window
+Fork #3, #23 · Upstream: no (fork only)
+
+- Settings › Quick keys › **Number of keys**: 12, 18, 24, 30 or 36 (default 12). Panel and key table show that many slots.
+- Panel **Bottom** is a strip as tall as its rows (three keys per row), up to the screen height, then it scrolls:
+  the app works as a narrow full-height strip at the screen edge. With the default 12 keys all 12 are visible.
+- Settings › General › **Clicking the menu bar icon**: "Shows the menu" (default) or "Opens the window"; then a
+  second click hides the window again and right-click shows the menu.
+- Docs: SCREENS.md 7.1, 8.1 and 11.
+
 ### Forward a ringing call (SIP 302)
 Fork #1, PR #21 · Upstream: no (fork only)
 

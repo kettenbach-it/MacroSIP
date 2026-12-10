@@ -721,6 +721,8 @@ State precedence when several apply: on call shows the timer; missed badge is al
 
 Clicking the icon during a call brings the main window forward.
 
+**Fork #23:** with Settings › General › "Clicking the menu bar icon" set to "Opens the window", a left click shows the main window and a second click while it is frontmost hides it (also during a call); right-click or Control-click shows the menu. The default "Shows the menu" keeps the behaviour above.
+
 ### 7.2 Status item menu
 
 Native NSMenu, width about 286 pt. Structure, top to bottom:
@@ -808,6 +810,7 @@ Layout: toggles, Do Not Disturb, Messages, Language, Updates, then a collapsed "
 | Launch at login | toggle | Registers the login item. No first-run prompt [decided Q10.2]. |
 | Keep running in the menu bar when the window is closed | toggle | When off, closing the window quits the app. |
 | Show icon in the Dock | toggle | Hides or shows the Dock icon (see 7.3). |
+| Clicking the menu bar icon (fork #23) | pop-up: Shows the menu (default) / Opens the window | See 7.1. Sublabel "Right-click always shows the menu." |
 
 **Group Do Not Disturb (no header):**
 
@@ -1559,6 +1562,9 @@ Strings marked "(proposed)" are not in the mockups; they are needed by the spec 
 | | Launch at login | `settings.general.launchAtLogin` | |
 | | Keep running in the menu bar when the window is closed | `settings.general.keepRunning` | |
 | | Show icon in the Dock | `settings.general.showInDock` | |
+| | Clicking the menu bar icon | `settings.general.menuBarClick` | Fork #23. |
+| | Shows the menu / Opens the window | `settings.general.menuBarClick.menu`, `.window` | Fork #23. |
+| | Right-click always shows the menu. | `settings.general.menuBarClick.help` | Fork #23, row sublabel. |
 | | During a call | `settings.calls.duringCall.header` | Group header (Calls tab). |
 | | Auto-answer | `settings.autoAnswer.header` | Group header (Calls tab). |
 | | Advanced | `settings.general.advanced.header` | Disclosure group at the bottom of General. |
@@ -1916,7 +1922,7 @@ Resolved on 2026-10-10 as routine UI decisions (none changes scope).
 
 ## 11. Quick keys
 
-Screen 11. Speed-dial and BLF panel next to or under the main window. Off by default. Up to 12 keys on one page. Keys are configured in Settings › Quick keys (screen 8 pane, specified here).
+Screen 11. Speed-dial and BLF panel next to or under the main window. Off by default. 12 to 36 keys on one page: Settings › Quick keys › Number of keys (12, 18, 24, 30 or 36; default 12; fork #3). Keys are configured in Settings › Quick keys (screen 8 pane, specified here).
 
 ### Layout
 
@@ -1925,7 +1931,7 @@ Variant A, panel at the right:
 | # | Element | Notes |
 |---|---|---|
 | 1 | Main window | Unchanged 340 pt column on the left. |
-| 2 | Quick keys panel | 220 pt wide column to the right of the main window; the window grows from 340 pt to 560 pt wide, height stays 520 pt. Header row "Quick keys" with a gear button (22 pt) at the right, then a list of key rows (12 slots). |
+| 2 | Quick keys panel | 220 pt wide column to the right of the main window; the window grows from 340 pt to 560 pt wide, height stays 520 pt. Header row "Quick keys" with a gear button (22 pt) at the right, then a list of key rows (one slot per chosen key; the list scrolls beyond the window height). |
 | 3 | Key row | 38 pt high: BLF dot (10 pt) at left, name (13 pt, medium), number (11.5 pt, secondary), type glyph at right. Empty slots show a dashed "Add key…" row. |
 
 Variant B, panel at the bottom:
@@ -1933,7 +1939,7 @@ Variant B, panel at the bottom:
 | # | Element | Notes |
 |---|---|---|
 | 1 | Main window | 340 pt wide; grows in height by about 110 pt. |
-| 2 | Quick keys strip | Under the status bar. Header "Quick keys" with the gear. Grid of 3 columns; two rows (6 keys) are visible, the rest scrolls. Each cell shows only the dot and the name; the tooltip gives number and type. A dashed "Add…" cell follows the last key. |
+| 2 | Quick keys strip | Under the status bar. Header "Quick keys" with the gear. Grid of 3 columns, one cell per chosen slot; free slots are dashed "Add…" cells. Each cell shows only the dot and the name; the tooltip gives number and type. Fork #3: the strip is as tall as its rows (32 pt header and padding + 32 pt per row, at least 92 pt), at most the screen's visible height minus the 520 pt main column and 32 pt; beyond that it scrolls. When the taller window would reach below the screen it moves up. |
 
 When the panel is Off the main window is the fixed 340 by 520 pt of the common frame. Exception to "the window never grows": the width (Right) or height (Bottom) change applies only while the panel is shown, and only to the main window.
 
@@ -1971,14 +1977,15 @@ Added as the eighth toolbar tab (screen 8). Layout: key table, hint, then two gr
 
 | Element | Type | Behaviour | Enabled / disabled |
 |---|---|---|---|
-| Key table | table, 12 fixed rows | Columns: Name, Number, Type, BLF, Key. Rows reorder by drag. Name and Number are edited in place (double-click a row or start typing). Empty rows show "Empty". | Enabled. |
+| Key table | table, one row per chosen slot (12–36) | Columns: Name, Number, Type, BLF, Key. Rows reorder by drag. Name and Number are edited in place (double-click a row or start typing). Empty rows show "Empty". | Enabled. |
 | Type | popup in the Type column | Eight types in two sections: Call, DTMF, Blind transfer, Attended transfer, Add to conference; a separator and the caption "Smart: call when idle; transfer or conference during a call."; Call / Blind transfer, Call / Attended transfer, Call / Conference. | Disabled on an empty row. |
 | BLF | checkbox in the BLF column | Watches the number's line state. | Disabled when the number is empty. |
-| Key | label | Shortcut: ⌘1 to ⌘9 for rows 1 to 9 following the list order; rows 10 to 12 show "—". | Read-only. |
-| Count | label | "%lld of 12 keys". | n/a |
+| Key | label | Shortcut: ⌘1 to ⌘9 for rows 1 to 9 following the list order; the other rows show "—". | Read-only. |
+| Count | label | "%1$lld of %2$lld keys" (keys, chosen slots). | n/a |
+| Number of keys (fork #3) | pop-up: 12, 18, 24, 30, 36 | Default 12. Sizes below what the stored keys need are disabled; an older settings file with more keys opens with the next size that holds them. | Enabled. |
 | Show panel | segmented control: Off, Right, Bottom | Default Off. Right widens the window to 560 pt, Bottom adds the 3-column strip. | Enabled. |
 | Pickup code | text field | Default `*8`. Used when a ringing key is clicked. | Enabled. |
-| Shortcuts note | label | "⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. Keys 10–12 are click-only." | n/a |
+| Shortcuts note | label | "⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. The other keys are click-only." | n/a |
 
 ### States
 
@@ -2013,7 +2020,8 @@ Added as the eighth toolbar tab (screen 8). Layout: key table, hint, then two gr
 | Available / On the phone / Ringing / No information | `quickkeys.blf.available`, `quickkeys.blf.busy`, `quickkeys.blf.ringing`, `quickkeys.blf.unknown` | Tooltip. |
 | Name, Number, Type, BLF, Key | `quickkeys.column.name`, `.number`, `.type`, `.blf`, `.key` | Table header. |
 | Empty | `quickkeys.row.empty` | Empty row. |
-| %lld of 12 keys | `quickkeys.count` | |
+| %1$lld of %2$lld keys | `quickkeys.count.of` | Fork #3; replaces `quickkeys.count`. |
+| Number of keys | `quickkeys.slots.label` | Fork #3. |
 | Drag rows to reorder. Name and Number are edited in place; double-click a row or start typing. The BLF box watches the number's line state. | `quickkeys.hint` | Under the table. |
 | Call | `quickkeys.type.call` | Type pop-up. |
 | DTMF | `quickkeys.type.dtmf` | |
@@ -2030,7 +2038,7 @@ Added as the eighth toolbar tab (screen 8). Layout: key table, hint, then two gr
 | Right makes the window wider; Bottom adds a strip of keys below. | `quickkeys.panel.footer` | Row sublabel. |
 | Pickup code | `quickkeys.pickup.label` | |
 | Used when you click a ringing key. | `quickkeys.pickup.sub` | |
-| ⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. Keys 10–12 are click-only. | `quickkeys.shortcuts.note` | Group footer. |
+| ⌘1–⌘9 press keys 1–9 when MacroSIP is frontmost, even with the panel hidden, in list order. The other keys are click-only. | `quickkeys.shortcuts.note2` | Group footer (fork #3; replaces `quickkeys.shortcuts.note`). |
 
 ### Decided
 
